@@ -10,6 +10,11 @@ const startOver = find('#start-over');
 const origin = find('meta[name="api-origin"]').content.trim() || location.origin;
 const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('my');
+const logos = new Map([
+  ['ChatGPT', './logos/chatgpt.svg'],
+  ['Grok', './logos/grok.svg'],
+  ['Gemini', './logos/gemini.png'],
+]);
 
 let view = 'redeem';
 let code = '';
@@ -55,13 +60,22 @@ async function loadProducts() {
       button.className = 'product';
       button.dataset.product = product.id;
       button.setAttribute('aria-pressed', String(product.id === selectedProduct));
-      const category = document.createElement('span');
-      category.textContent = product.category;
+      const source = logos.get(product.category);
+      if (source) {
+        const icon = document.createElement('img');
+        icon.className = 'product-logo';
+        icon.classList.toggle('brand-lockup', product.category === 'ChatGPT');
+        icon.src = source;
+        icon.alt = '';
+        icon.width = 32;
+        icon.height = 32;
+        button.append(icon);
+      }
       const name = document.createElement('strong');
       name.textContent = product.name;
       const duration = document.createElement('span');
       duration.textContent = `${number.format(product.durationMonths)} လ`;
-      button.append(category, name, duration);
+      button.append(name, duration);
       button.addEventListener('click', () => pickProduct(product.id));
       return button;
     });
@@ -174,6 +188,13 @@ function renderResponse(data, action) {
 
   if (data.status === 'available' && action === 'check') {
     find('#package-name').textContent = data.package.name;
+    const icon = find('#package-logo');
+    const category = products.find(p => p.id === selectedProduct)?.category;
+    const logo = logos.get(category);
+    icon.classList.toggle('brand-lockup', category === 'ChatGPT');
+    icon.hidden = !logo;
+    if (logo) icon.src = logo;
+    else icon.removeAttribute('src');
     find('#package-duration').textContent = `${number.format(data.package.durationMonths)} လ`;
     form.hidden = true;
     confirmation.hidden = false;
