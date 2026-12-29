@@ -11,7 +11,9 @@ const followup = find('#followup');
 const referenceValue = find('#reference-value');
 const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
-const origin = find('meta[name="api-origin"]').content.trim() || location.origin;
+const configuredOrigin = find('meta[name="api-origin"]').content.trim();
+const origin = configuredOrigin || location.origin;
+const useBrowserDemo = !configuredOrigin && location.hostname.endsWith('.github.io');
 const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('en');
 const logos = new Map([
@@ -32,6 +34,23 @@ let loadingCatalog = false;
 
 function formatDuration(months) {
   return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
+}
+
+async function requestData(action, { body, signal }) {
+  if (useBrowserDemo) {
+    const { runDemoRequest } = await import('./demo-api.mjs');
+    return runDemoRequest(action, body, signal);
+  }
+  const options = { signal };
+  if (body) {
+    options.method = 'POST';
+    options.headers = { 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(body);
+    options.cache = 'no-store';
+  }
+  const response = await fetch(new URL(`/api/v1/${action}`, origin), options);
+  if (!response.ok) throw new Error('Request failed');
+  return response.json();
 }
 
 function pickProduct(id) {
@@ -55,9 +74,7 @@ async function loadProducts() {
   retry.hidden = true;
   syncSamples();
   try {
-    const response = await fetch(new URL('/api/v1/products', origin), { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error('Catalog unavailable');
-    const body = await response.json();
+    const body = await requestData('products', { signal: AbortSignal.timeout(8000) });
     if (!Array.isArray(body.products) || body.products.length === 0
         || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
       throw new Error('Invalid catalog');
@@ -274,16 +291,10 @@ async function run(action) {
     showResult(action === 'redeem' ? 'Starting redemption' : 'Checking code', 'Please wait.');
   }
   try {
-    const response = await fetch(new URL(`/api/v1/${action}`, origin), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(action === 'status' ? { code } : { code, productId: selectedProduct }),
-      cache: 'no-store',
+    const data = await requestData(action, {
+      body: action === 'status' ? { code } : { code, productId: selectedProduct },
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
     });
-    if (!response.ok) throw new Error('Request failed');
-
-    const data = await response.json();
     if (current !== generation) return;
     showActions();
     renderResponse(data, action);
