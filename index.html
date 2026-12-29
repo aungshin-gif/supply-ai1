@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Gamepay VOL2 Redemption Site</title>
   <link rel="stylesheet" href="./styles.css?v=20261229-6">
-  <script defer src="./app.js?v=20261229-6"></script>
+  <script defer src="./app.js?v=20261229-7"></script>
 </head>
 <body>
   <header class="site-header">
@@ -111,32 +111,32 @@
             <p class="requirements-note" id="requirements-note"></p>
           </aside>
         </div>
-        <section id="demo-session" class="demo-session" aria-labelledby="demo-session-title" hidden>
-          <span class="session-icon" aria-hidden="true"></span>
-          <div class="session-copy">
-            <h3 id="demo-session-title">Demo session file</h3>
-            <p>Preview a built-in sample for the selected product.</p>
-            <p id="demo-session-name" class="session-name" role="status" hidden></p>
-          </div>
-          <button id="demo-session-toggle" class="secondary" type="button">Attach sample</button>
-          <div class="session-paste">
-            <div class="session-sample">
-              <code id="session-sample-text"></code>
-              <button id="session-copy-sample" class="secondary" type="button">Copy demo text</button>
-            </div>
-            <label for="session-paste-input">Paste demo text</label>
-            <input id="session-paste-input" type="text" placeholder="Paste the sample shown above" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="24" aria-describedby="session-paste-hint">
-            <p id="session-paste-hint">Only the demo text shown above is accepted.</p>
-            <p id="session-paste-status" role="status" hidden></p>
-          </div>
-          <pre id="demo-session-preview" class="session-preview" aria-label="Sample file contents" hidden></pre>
-        </section>
         <section id="confirmation" hidden aria-labelledby="confirm-title">
           <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
           <dl class="details">
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
+          <section id="demo-session" class="demo-session" aria-labelledby="demo-session-title" hidden>
+            <span class="session-icon" aria-hidden="true"></span>
+            <div class="session-copy">
+              <h3 id="demo-session-title">Demo session file</h3>
+              <p>Preview a built-in sample for the selected product.</p>
+              <p id="demo-session-name" class="session-name" role="status" hidden></p>
+            </div>
+            <button id="demo-session-toggle" class="secondary" type="button">Attach sample</button>
+            <div class="session-paste">
+              <div class="session-sample">
+                <code id="session-sample-text"></code>
+                <button id="session-copy-sample" class="secondary" type="button">Copy demo text</button>
+              </div>
+              <label for="session-paste-input">Paste demo text</label>
+              <input id="session-paste-input" type="text" placeholder="Paste the sample shown above" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="24" aria-describedby="session-paste-hint">
+              <p id="session-paste-hint">Only the demo text shown above is accepted.</p>
+              <p id="session-paste-status" role="status" hidden></p>
+            </div>
+            <pre id="demo-session-preview" class="session-preview" aria-label="Sample file contents" hidden></pre>
+          </section>
           <div class="actions">
             <button type="button" class="secondary" id="back">Edit code</button>
             <button type="button" class="primary" id="redeem">Confirm redemption</button>

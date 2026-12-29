@@ -304,6 +304,10 @@ function showSessionPasteStatus(message, invalid = false) {
   sessionPasteStatus.dataset.invalid = String(invalid);
 }
 
+function canUseDemoSession() {
+  return !busy && !confirmation.hidden && !demoSession.hidden;
+}
+
 function setDemoSessionAttached(attached) {
   const sample = productRequirements.get(selectedProduct)?.sampleSession;
   if (!sample || demoSession.hidden) return;
@@ -533,24 +537,24 @@ requirementsUse.addEventListener('click', () => {
   input.focus();
 });
 demoSessionToggle.addEventListener('click', () => {
-  if (busy || demoSession.hidden) return;
+  if (!canUseDemoSession()) return;
   setDemoSessionAttached(demoSession.dataset.attached !== 'true');
   sessionPasteInput.removeAttribute('aria-invalid');
   showSessionPasteStatus('');
 });
 sessionCopySample.addEventListener('click', async () => {
   const sample = productRequirements.get(selectedProduct)?.sampleText;
-  if (busy || demoSession.hidden || !sample) return;
+  if (!canUseDemoSession() || !sample) return;
   try {
     await navigator.clipboard.writeText(sample);
-    if (sample === sessionSampleText.textContent) showSessionPasteStatus('Copied. Paste it in the field below.');
+    if (canUseDemoSession() && sample === sessionSampleText.textContent) showSessionPasteStatus('Copied. Paste it in the field below.');
   } catch {
-    if (sample === sessionSampleText.textContent) showSessionPasteStatus('Select and copy the demo text shown above.');
+    if (canUseDemoSession() && sample === sessionSampleText.textContent) showSessionPasteStatus('Select and copy the demo text shown above.');
   }
 });
 sessionPasteInput.addEventListener('paste', event => {
   event.preventDefault();
-  if (busy || demoSession.hidden) return;
+  if (!canUseDemoSession()) return;
   const sample = productRequirements.get(selectedProduct)?.sampleText;
   if (!sample || event.clipboardData?.getData('text/plain').trim() !== sample) {
     sessionPasteInput.value = '';
