@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-origin" content="">
+  <meta name="referrer" content="no-referrer">
+  <title>Supply AI 1 · Code စစ်ရန်</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Supply AI 1</span>
+      </div>
+      <span class="mode">Demo</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="workspace">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow" lang="en">REDEMPTION</p>
+        <h1 id="page-title">Code စစ်ရန်</h1>
+        <p class="intro-copy">သင့် code နဲ့ သုံးလို့ရမယ့် package ကို ကြည့်ပါ။</p>
+        <aside class="demo-guide" aria-label="စမ်းသပ်ရန် code များ">
+          <p>စမ်းသပ်ရန် code များ</p>
+          <div class="sample-codes">
+            <button type="button" class="sample" data-code="DEMO-1234"><code>DEMO-1234</code><span>သုံးလို့ရ</span></button>
+            <button type="button" class="sample" data-code="DEMO-USED"><code>DEMO-USED</code><span>သုံးပြီး</span></button>
+          </div>
+        </aside>
+      </section>
+      <section class="panel" aria-label="Code စစ်မည့် form">
+        <form id="check-form" novalidate>
+          <label for="customer-code">သင့် code</label>
+          <input id="customer-code" name="code" type="text" placeholder="DEMO-1234" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="result">
+          <button id="submit" class="primary" type="submit">Code စစ်မယ် <span aria-hidden="true">→</span></button>
+        </form>
+        <div id="result" class="result" role="status" aria-atomic="true">
+          <p id="result-title">Package</p>
+          <p id="result-copy">Code စစ်ပြီးရင် package အချက်အလက်ကို ဒီမှာပြပါမယ်။</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
