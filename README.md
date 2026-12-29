@@ -1,8 +1,8 @@
-# Supply AI 1
+# Gamepay VOL2 Redemption Site
 
-Static Burmese demo redemption site backed by [GamePay Relay 1](https://github.com/aungshin-gif/gamepay-relay1).
+English-language demo redemption site backed by [GamePay Relay 1](https://github.com/aungshin-gif/gamepay-relay1). The landing page explains the demo and links to the redemption flow.
 
-Run both repositories together by starting the relay with `FRONTEND_DIR=../supply-ai1 node server.mjs` from a sibling relay checkout. Open `http://127.0.0.1:3000`. Pick ChatGPT, Grok, or Gemini, then use the matching demo code to check a package, confirm redemption, and see the result. Enter the same code on the Status page to recover its reference.
+Run both repositories together by starting the relay with `FRONTEND_DIR=../supply-ai1 node server.mjs` from a sibling relay checkout. Open `http://127.0.0.1:3000` and select **Start redemption**. Pick ChatGPT, Grok, or Gemini, then use the matching demo code to check a package, confirm redemption, and see the result. Enter the same code under **Track status** to recover its reference.
 
 | Product | Demo code |
 |---|---|

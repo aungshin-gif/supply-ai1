@@ -7,16 +7,20 @@ const confirmation = find('#confirmation');
 const redeem = find('#redeem');
 const refresh = find('#refresh');
 const startOver = find('#start-over');
+const followup = find('#followup');
+const referenceValue = find('#reference-value');
+const copyReference = find('#copy-reference');
+const copyNotice = find('#copy-notice');
 const origin = find('meta[name="api-origin"]').content.trim() || location.origin;
 const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
-const number = new Intl.NumberFormat('my');
+const number = new Intl.NumberFormat('en');
 const logos = new Map([
   ['ChatGPT', './logos/chatgpt.svg'],
   ['Grok', './logos/grok.svg'],
   ['Gemini', './logos/gemini.png'],
 ]);
 
-let view = 'redeem';
+let view = '';
 let code = '';
 let generation = 0;
 let pollTimer;
@@ -26,13 +30,18 @@ let selectedProduct = '';
 let products = [];
 let loadingCatalog = false;
 
+function formatDuration(months) {
+  return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
+}
+
 function pickProduct(id) {
-  if (!products.some(product => product.id === id)) return false;
+  if (busy || !products.some(product => product.id === id)) return false;
+  if (selectedProduct === id) return true;
   selectedProduct = id;
   for (const button of find('#products').children) {
     button.setAttribute('aria-pressed', String(button.dataset.product === id));
   }
-  resetFlow();
+  resetFlow(true);
   return true;
 }
 
@@ -42,7 +51,7 @@ async function loadProducts() {
   const message = find('#catalog-message');
   const retry = find('#catalog-retry');
   message.hidden = false;
-  message.textContent = 'Products ယူနေပါတယ်။';
+  message.textContent = 'Loading products…';
   retry.hidden = true;
   syncSamples();
   try {
@@ -74,7 +83,7 @@ async function loadProducts() {
       const name = document.createElement('strong');
       name.textContent = product.name;
       const duration = document.createElement('span');
-      duration.textContent = `${number.format(product.durationMonths)} လ`;
+      duration.textContent = `${formatDuration(product.durationMonths)}`;
       button.append(name, duration);
       button.addEventListener('click', () => pickProduct(product.id));
       return button;
@@ -82,7 +91,7 @@ async function loadProducts() {
     find('#products').replaceChildren(...cards);
     message.hidden = true;
   } catch {
-    message.textContent = 'Products မရသေးပါ။ ခဏစောင့်ပြီး ပြန်ယူပါ။';
+    message.textContent = 'Could not load products. Try again.';
     retry.hidden = false;
   } finally {
     loadingCatalog = false;
@@ -92,7 +101,7 @@ async function loadProducts() {
 
 function syncSamples() {
   for (const button of document.querySelectorAll('[data-code]')) {
-    button.disabled = view === 'redeem' && !products.some(product => product.id === button.dataset.product);
+    button.disabled = busy || (view === 'redeem' && !products.some(product => product.id === button.dataset.product));
   }
 }
 
@@ -106,20 +115,31 @@ function setStep(step) {
 function setBusy(value) {
   busy = value;
   for (const control of [submit, redeem, refresh]) control.disabled = value;
+  for (const control of find('#products').children) control.disabled = value;
   input.readOnly = value;
+  syncSamples();
+}
+
+function showActions({ canRefresh = false, canRestart = false } = {}) {
+  refresh.hidden = !canRefresh;
+  startOver.hidden = !canRestart;
+  followup.hidden = !canRefresh && !canRestart;
 }
 
 function clearResult() {
   result.hidden = true;
-  refresh.hidden = true;
-  startOver.hidden = true;
+  showActions();
 }
 
 function showResult(heading, detail, tone = '', reference = '') {
   find('#result-title').textContent = heading;
   find('#result-copy').textContent = detail;
   const receipt = find('#reference');
-  receipt.textContent = reference ? `Reference · ${reference}` : '';
+  if (referenceValue.textContent !== reference) {
+    referenceValue.textContent = reference;
+    copyReference.textContent = 'Copy';
+    copyNotice.textContent = '';
+  }
   receipt.hidden = !reference;
   result.dataset.tone = tone;
   result.hidden = false;
@@ -131,29 +151,48 @@ function resetFlow(keepCode = false) {
   request?.abort();
   if (!keepCode) input.value = '';
   code = '';
-  form.hidden = view === 'redeem' && !selectedProduct;
-  find('#steps').hidden = view !== 'redeem' || !selectedProduct;
+  input.removeAttribute('aria-invalid');
+  const selection = find('#selected-product');
+  const product = products.find(item => item.id === selectedProduct);
+  selection.hidden = view !== 'redeem' || !product;
+  selection.textContent = product?.name ?? '';
+  form.hidden = view === 'redeem' && !product;
+  find('#steps').hidden = view !== 'redeem';
   confirmation.hidden = true;
   clearResult();
-  setStep(1);
+  setStep(product ? 2 : 1);
   setBusy(false);
 }
 
 function showView() {
-  const nextView = location.hash === '#status' ? 'status' : 'redeem';
-  const keepCode = nextView !== view;
+  const hash = location.hash;
+  const nextView = hash === '#status' ? 'status' : hash === '#redeem' ? 'redeem' : 'home';
+  const landingAnchor = ['#about', '#faq', '#policy'].includes(hash) ? hash : '';
+  if (nextView === view) return;
+  const previous = view;
   view = nextView;
+  const isHome = view === 'home';
+  find('#landing').hidden = !isHome;
+  find('#workspace').hidden = isHome;
+  if (isHome) find('#home-link').setAttribute('aria-current', 'page');
+  else find('#home-link').removeAttribute('aria-current');
   const statusView = view === 'status';
-  find('#page-title').textContent = statusView ? 'Redemption Status' : 'Redemption';
+  if (statusView) find('#status-link').setAttribute('aria-current', 'page');
+  else find('#status-link').removeAttribute('aria-current');
+  find('#page-title').textContent = statusView ? 'Track your redemption' : 'Redeem your code';
   find('#page-description').textContent = statusView
-    ? 'သုံးခဲ့တဲ့ code ကို ပြန်ထည့်ပြီး redeem အခြေအနေကို ကြည့်ပါ။'
-    : 'Product ရွေးပြီး သင့် code ကို စစ်ပါ။ Package အတည်ပြုပြီးရင် Redeem လုပ်လို့ရပါတယ်။';
-  submit.textContent = statusView ? 'Status စစ်မယ်' : 'Code စစ်မယ်';
+    ? 'Enter your redemption code to see the latest status and reference.'
+    : 'Choose your product and check your code before confirming.';
+  submit.textContent = statusView ? 'Check status' : 'Check code';
   find('#catalog').hidden = statusView;
-  find(statusView ? '#status-link' : '#redeem-link').setAttribute('aria-current', 'page');
-  find(statusView ? '#redeem-link' : '#status-link').removeAttribute('aria-current');
-  resetFlow(keepCode);
-  syncSamples();
+  resetFlow(Boolean(previous));
+  if (view === 'redeem' && !products.length) loadProducts();
+  if (landingAnchor) {
+    requestAnimationFrame(() => find(landingAnchor).scrollIntoView());
+  } else if (previous) {
+    find(isHome ? '#home-title' : '#page-title').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
 }
 
 function validPackage(info) {
@@ -163,25 +202,25 @@ function validPackage(info) {
 }
 
 function packageSummary(info) {
-  return `${info.name} · ${number.format(info.durationMonths)} လ`;
+  return `${info.name} · ${formatDuration(info.durationMonths)}`;
 }
 
 function renderResponse(data, action) {
   if (data.status === 'not_found') {
-    showResult('Code မတွေ့ပါ', 'စာလုံးနဲ့ နံပါတ်တွေ မှန်မမှန် ပြန်စစ်ပေးပါ။', 'notice');
+    showResult('Code not found', 'Check the letters and numbers, then try again.', 'notice');
     form.hidden = false;
     return;
   }
   if (data.status === 'already_used') {
-    showResult('ဒီ code ကို သုံးပြီးပါပြီ', 'နောက် code တစ်ခု ထည့်စစ်နိုင်ပါတယ်။', 'notice');
+    showResult('This code has already been used', 'You can check a different code.', 'notice');
     form.hidden = false;
     return;
   }
   if (data.status === 'product_mismatch') {
     confirmation.hidden = true;
     form.hidden = false;
-    setStep(1);
-    showResult('ဒီ code က ရွေးထားတဲ့ product အတွက် မဟုတ်ပါ', 'Product ပြန်ရွေးပြီး code ပြန်စစ်ပေးပါ။', 'notice');
+    setStep(2);
+    showResult('This code belongs to a different product', 'Choose the matching product and check the code again.', 'notice');
     return;
   }
   if (!validPackage(data.package)) throw new Error('Invalid package');
@@ -195,17 +234,17 @@ function renderResponse(data, action) {
     icon.hidden = !logo;
     if (logo) icon.src = logo;
     else icon.removeAttribute('src');
-    find('#package-duration').textContent = `${number.format(data.package.durationMonths)} လ`;
+    find('#package-duration').textContent = `${formatDuration(data.package.durationMonths)}`;
     form.hidden = true;
     confirmation.hidden = false;
     clearResult();
-    setStep(2);
+    setStep(3);
     find('#confirm-title').focus();
     return;
   }
   if (data.status === 'available' && action === 'status') {
-    showResult('Redeem မလုပ်ရသေးပါ', packageSummary(data.package));
-    startOver.hidden = !form.hidden;
+    showResult('Not redeemed yet', packageSummary(data.package));
+    showActions({ canRestart: form.hidden });
     return;
   }
   if (!['processing', 'succeeded'].includes(data.status) || typeof data.reference !== 'string') {
@@ -214,14 +253,13 @@ function renderResponse(data, action) {
 
   confirmation.hidden = true;
   form.hidden = true;
-  setStep(3);
+  setStep(4);
   if (data.status === 'succeeded') {
-    showResult('Demo redeem အောင်မြင်ပါတယ်', packageSummary(data.package), 'success', data.reference);
-    startOver.hidden = false;
+    showResult('Demo redemption complete', packageSummary(data.package), 'success', data.reference);
+    showActions({ canRestart: true });
   } else {
-    showResult('Redeem လုပ်ဆောင်နေပါတယ်', packageSummary(data.package), '', data.reference);
-    refresh.hidden = false;
-    startOver.hidden = false;
+    showResult('Redemption in progress', packageSummary(data.package), '', data.reference);
+    showActions({ canRefresh: true, canRestart: true });
     pollTimer = setTimeout(() => run('status'), 1200);
   }
 }
@@ -233,7 +271,7 @@ async function run(action) {
   request = new AbortController();
   setBusy(true);
   if (action !== 'status' || result.hidden) {
-    showResult(action === 'redeem' ? 'Redeem စနေပါတယ်' : 'စစ်ဆေးနေပါတယ်', 'ခဏစောင့်ပေးပါ။');
+    showResult(action === 'redeem' ? 'Starting redemption' : 'Checking code', 'Please wait.');
   }
   try {
     const response = await fetch(new URL(`/api/v1/${action}`, origin), {
@@ -247,18 +285,17 @@ async function run(action) {
 
     const data = await response.json();
     if (current !== generation) return;
-    refresh.hidden = true;
+    showActions();
     renderResponse(data, action);
   } catch {
     if (current !== generation) return;
     if (action === 'redeem' || (action === 'status' && form.hidden)) {
       confirmation.hidden = true;
-      setStep(3);
-      showResult('Redeem အခြေအနေကို မရသေးပါ', 'Status ပြန်စစ်ပြီး ရလဒ်ကို ကြည့်နိုင်ပါတယ်။', 'notice');
-      refresh.hidden = false;
-      startOver.hidden = false;
+      setStep(4);
+      showResult('Redemption status is unavailable', 'Refresh status to see whether the request went through.', 'notice');
+      showActions({ canRefresh: true, canRestart: true });
     } else {
-      showResult('အခု စစ်လို့မရသေးပါ', 'ခဏစောင့်ပြီး ပြန်စစ်ပေးပါ။', 'notice');
+      showResult('Could not check the code', 'Wait a moment and try again.', 'notice');
     }
   } finally {
     if (current === generation) {
@@ -274,12 +311,14 @@ form.addEventListener('submit', (event) => {
 
   const value = input.value.trim().toUpperCase();
   if (!codeFormat.test(value)) {
-    showResult('Code ကို ပြန်စစ်ပေးပါ', 'စာလုံး၊ နံပါတ်နဲ့ hyphen သုံးပြီး ၃ လုံးမှ ၆၄ လုံးအထိ ထည့်ပါ။', 'notice');
+    input.setAttribute('aria-invalid', 'true');
+    showResult('Enter a valid code', 'Use 3 to 64 letters, numbers, or hyphens. Start with a letter or number.', 'notice');
     input.focus();
     return;
   }
 
   code = value;
+  input.removeAttribute('aria-invalid');
   clearResult();
   run(view === 'redeem' ? 'check' : 'status');
 });
@@ -288,6 +327,7 @@ for (const button of document.querySelectorAll('[data-code]')) {
   button.addEventListener('click', () => {
     if (view === 'redeem') {
       if (!pickProduct(button.dataset.product)) return;
+      resetFlow();
     } else {
       resetFlow();
     }
@@ -299,6 +339,29 @@ find('#back').addEventListener('click', () => {
   resetFlow(true);
   input.focus();
 });
+input.addEventListener('input', () => {
+  input.removeAttribute('aria-invalid');
+  clearResult();
+});
+copyReference.addEventListener('click', async () => {
+  const reference = referenceValue.textContent;
+  if (!reference) return;
+  try {
+    await navigator.clipboard.writeText(reference);
+    if (referenceValue.textContent !== reference || result.hidden) return;
+    copyReference.textContent = 'Copied';
+    copyNotice.textContent = 'Reference copied.';
+  } catch {
+    if (referenceValue.textContent !== reference || result.hidden) return;
+    const range = document.createRange();
+    range.selectNodeContents(referenceValue);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyReference.textContent = 'Selected';
+    copyNotice.textContent = 'Reference selected. Copy it using your device.';
+  }
+});
 redeem.addEventListener('click', () => run('redeem'));
 refresh.addEventListener('click', () => run('status'));
 startOver.addEventListener('click', () => {
@@ -308,4 +371,3 @@ startOver.addEventListener('click', () => {
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
 showView();
-loadProducts();

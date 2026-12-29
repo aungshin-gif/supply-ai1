@@ -1,79 +1,143 @@
 <!doctype html>
-<html lang="my">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
-  <title>Supply AI 1 · Redemption</title>
+  <title>Gamepay VOL2 Redemption Site</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="#redeem">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>Supply AI 1</span>
+      <a class="brand" id="home-link" href="#home" aria-current="page">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>Gamepay <span class="brand-version">VOL2</span></span>
       </a>
       <nav aria-label="Redemption">
-        <a id="redeem-link" href="#redeem" aria-current="page">Redeem</a>
-        <a id="status-link" href="#status">Status</a>
+        <a id="status-link" href="#status">Track status</a>
       </nav>
     </div>
   </header>
   <main class="shell">
-    <div class="workspace">
+    <div id="landing">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">GAMEPAY VOL2</p>
+          <h1 id="home-title" tabindex="-1">Redemption Site</h1>
+          <p class="intro-copy">Check your subscription code, confirm the package, and track your redemption in one place.</p>
+          <a class="primary hero-cta" href="#redeem">Start redemption <span aria-hidden="true">→</span></a>
+        </div>
+        <aside class="hero-products" aria-labelledby="home-products-title">
+          <span class="mode">Demo</span>
+          <h2 id="home-products-title">Available to try</h2>
+          <ul>
+            <li><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="84" height="26" alt=""><span>ChatGPT Plus</span></li>
+            <li><img class="hero-logo" src="./logos/grok.svg" width="26" height="26" alt=""><span>Grok Plus</span></li>
+            <li><img class="hero-logo" src="./logos/gemini.png" width="26" height="26" alt=""><span>Google AI Pro</span></li>
+          </ul>
+        </aside>
+      </section>
+
+      <div class="site-info">
+        <section id="about" aria-labelledby="about-title">
+          <h2 id="about-title">How it works</h2>
+          <ol class="overview">
+            <li><strong>Choose a product</strong><p>Select the product that matches your code.</p></li>
+            <li><strong>Check your code</strong><p>Review the package and duration before confirming.</p></li>
+            <li><strong>Track the result</strong><p>Return to Track status anytime during the demo using your code.</p></li>
+          </ol>
+        </section>
+        <div class="info-columns">
+          <section id="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">FAQ</h2>
+            <details><summary>Where do I get a demo code?</summary><p>Click Start redemption and open Try a demo code to choose an example.</p></details>
+            <details><summary>What if the product does not match my code?</summary><p>Choose the product for your code and check it again. Your entry stays in the form when you change products.</p></details>
+            <details><summary>What if my redemption is still processing?</summary><p>Use Track status with the same code. The status page shows the latest result and reference when available.</p></details>
+          </section>
+          <section id="policy" aria-labelledby="policy-title">
+            <h2 id="policy-title">Demo policy</h2>
+            <p>This site simulates redemption. Demo codes do not activate subscriptions or charge you.</p>
+            <p>Enter demo codes only. Keep passwords, login sessions, and payment details out of the form.</p>
+          </section>
+        </div>
+      </div>
+      <footer class="site-footer">
+        <span>Gamepay VOL2</span>
+        <nav aria-label="Site information"><a href="#about">About</a><a href="#faq">FAQ</a><a href="#policy">Demo policy</a></nav>
+      </footer>
+    </div>
+
+    <div class="workspace" id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">
         <span class="mode">Demo</span>
-        <h1 id="page-title">Redemption</h1>
-        <p class="intro-copy" id="page-description">Product ရွေးပြီး သင့် code ကို စစ်ပါ။ Package အတည်ပြုပြီးရင် Redeem လုပ်လို့ရပါတယ်။</p>
-        <aside class="demo-guide" aria-label="စမ်းသပ်ရန် code များ">
-          <p>စမ်းသပ်ရန် code များ</p>
+        <h1 id="page-title" tabindex="-1">Redeem your code</h1>
+        <p class="intro-copy" id="page-description">Choose your product, check your code, and confirm your redemption.</p>
+      </section>
+
+      <section class="panel" aria-label="Redemption">
+        <ol class="steps" id="steps" aria-label="Redemption steps">
+          <li aria-current="step"><span>1</span> Product</li>
+          <li><span>2</span> Code</li>
+          <li><span>3</span> Confirm</li>
+          <li><span>4</span> Status</li>
+        </ol>
+        <section id="catalog" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Choose your product</h2>
+          <div id="products" class="products"></div>
+          <p id="catalog-message" role="status">Loading products…</p>
+          <button id="catalog-retry" class="secondary" type="button" hidden>Try again</button>
+        </section>
+        <form id="check-form" novalidate hidden>
+          <div class="form-heading">
+            <label id="code-label" for="customer-code">Redemption code</label>
+            <span id="selected-product" class="selection" hidden></span>
+          </div>
+          <input id="customer-code" name="code" type="text" placeholder="Enter your code" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button id="submit" class="primary" type="submit">Check code</button>
+        </form>
+        <section id="confirmation" hidden aria-labelledby="confirm-title">
+          <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
+          <dl class="details">
+            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
+            <div><dt>Duration</dt><dd id="package-duration"></dd></div>
+          </dl>
+          <div class="actions">
+            <button type="button" class="secondary" id="back">Edit code</button>
+            <button type="button" class="primary" id="redeem">Confirm redemption</button>
+          </div>
+        </section>
+        <div id="result" class="result" hidden>
+          <div role="status" aria-atomic="true">
+            <p id="result-title"></p>
+            <p id="result-copy"></p>
+          </div>
+          <div id="reference" class="reference" hidden>
+            <div><span>Reference</span><code id="reference-value"></code></div>
+            <button type="button" class="secondary" id="copy-reference">Copy</button>
+            <span class="sr-only" id="copy-notice" role="status"></span>
+          </div>
+        </div>
+        <div class="actions followup" id="followup" hidden>
+          <button type="button" class="secondary" id="refresh" hidden>Refresh status</button>
+          <button type="button" class="secondary" id="start-over" hidden>Check another code</button>
+        </div>
+      </section>
+
+      <aside class="demo-guide" aria-label="Demo codes">
+        <details>
+          <summary>Try a demo code</summary>
+          <p>Select an example to fill in the code.</p>
           <div class="sample-codes">
             <button type="button" class="sample" data-code="DEMO-1234" data-product="chatgpt-plus"><code>DEMO-1234</code><span>ChatGPT</span></button>
             <button type="button" class="sample" data-code="DEMO-GROK" data-product="grok-plus"><code>DEMO-GROK</code><span>Grok</span></button>
             <button type="button" class="sample" data-code="DEMO-GEMINI" data-product="gemini-ai-pro"><code>DEMO-GEMINI</code><span>Gemini</span></button>
-            <button type="button" class="sample" data-code="DEMO-USED" data-product="chatgpt-plus"><code>DEMO-USED</code><span>သုံးပြီး</span></button>
+            <button type="button" class="sample" data-code="DEMO-USED" data-product="chatgpt-plus"><code>DEMO-USED</code><span>Already used</span></button>
           </div>
-        </aside>
-      </section>
-      <section class="panel" aria-label="Redemption">
-        <section id="catalog" aria-labelledby="catalog-title">
-          <h2 id="catalog-title">Product ရွေးရန်</h2>
-          <div id="products" class="products"></div>
-          <p id="catalog-message" role="status">Products ယူနေပါတယ်။</p>
-          <button id="catalog-retry" class="secondary" type="button" hidden>ပြန်ယူမယ်</button>
-        </section>
-        <ol class="steps" id="steps" aria-label="Redemption အဆင့်များ" hidden>
-          <li aria-current="step"><span>1</span> Code စစ်</li>
-          <li><span>2</span> အတည်ပြု</li>
-          <li><span>3</span> ရလဒ်</li>
-        </ol>
-        <form id="check-form" novalidate hidden>
-          <label for="customer-code">သင့် code</label>
-          <input id="customer-code" name="code" type="text" placeholder="DEMO-1234" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button id="submit" class="primary" type="submit">Code စစ်မယ်</button>
-        </form>
-        <section id="confirmation" hidden aria-labelledby="confirm-title">
-          <h2 id="confirm-title" tabindex="-1">Package အတည်ပြုရန်</h2>
-          <dl class="details">
-            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
-            <div><dt>သက်တမ်း</dt><dd id="package-duration"></dd></div>
-          </dl>
-          <div class="actions">
-            <button type="button" class="secondary" id="back">နောက်သို့</button>
-            <button type="button" class="primary" id="redeem">Redeem လုပ်မယ်</button>
-          </div>
-        </section>
-        <div id="result" class="result" role="status" aria-atomic="true" hidden>
-          <p id="result-title"></p>
-          <p id="result-copy"></p>
-          <p id="reference" class="reference" hidden></p>
-        </div>
-        <button type="button" class="secondary followup" id="refresh" hidden>Status ပြန်စစ်မယ်</button>
-        <button type="button" class="secondary followup" id="start-over" hidden>နောက် code စစ်မယ်</button>
-      </section>
+        </details>
+      </aside>
     </div>
   </main>
 </body>
