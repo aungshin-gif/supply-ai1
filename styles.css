@@ -64,3 +64,50 @@ button { cursor: pointer; }
   .workspace { grid-template-columns: 1fr; padding-top: 2.7rem; }
   .demo-guide { margin-top: 1.3rem; }
 }
+
+[hidden] { display: none !important; }
+.brand { text-decoration: none; color: inherit; }
+nav { display: flex; gap: 0.35rem; }
+nav a {
+  color: #405578; font-size: 0.9rem; font-weight: 700; text-decoration: none;
+  padding: 0.55rem 0.8rem; border-radius: 9px;
+}
+nav a:hover, nav a[aria-current] { color: #2049bc; background: #edf3ff; }
+.mode { display: inline-block; }
+h1 { margin-top: 0.55rem; }
+.steps {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; padding: 0 0 1.1rem;
+  margin: 0 0 1.15rem; border-bottom: 1px solid #e2eaf7; color: #496084; font-size: 0.78rem;
+}
+.steps li { display: inline-flex; align-items: center; gap: 0.36rem; font-weight: 650; }
+.steps li span {
+  display: grid; place-items: center; width: 1.48rem; height: 1.48rem;
+  border-radius: 50%; color: #375893; background: #eef3fe;
+}
+.steps li[aria-current] { color: #2049bc; }
+.steps li[aria-current] span { color: white; background: #2049bc; }
+.primary { justify-content: center; }
+.secondary {
+  min-height: 43px; padding: 0.55rem 0.9rem; background: #fff; color: #254593;
+  border: 1px solid #cedbf4; border-radius: 9px; font-size: 0.88rem; font-weight: 720;
+}
+.secondary:hover { background: #eff4ff; }
+.secondary:disabled { opacity: 0.65; cursor: wait; }
+.followup { margin-top: 0.7rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.actions .primary { flex: 1 1 10rem; }
+#confirm-title { font-size: 1.12rem; margin: 0 0 0.7rem; }
+.details {
+  display: grid; margin: 0 0 1rem; border: 1px solid #dce7fe; border-radius: 10px;
+  background: #f2f6ff; padding: 0.6rem 0.9rem;
+}
+.details div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.65rem; padding: 0.42rem 0; }
+.details div + div { border-top: 1px solid #dce7fe; }
+.details dt { color: #465b80; }
+.details dd { font-weight: 750; margin: 0; }
+.reference { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 0.73rem; color: #405578; }
+@media (max-width: 410px) {
+  .shell { width: calc(100% - 2rem); }
+  .steps { gap: 0.42rem 0.55rem; }
+  nav a { padding-inline: 0.56rem; }
+}

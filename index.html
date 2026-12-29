@@ -5,44 +5,66 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
-  <title>Supply AI 1 · Code စစ်ရန်</title>
+  <title>Supply AI 1 · Redemption</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="shell header-inner">
-      <div class="brand">
+      <a class="brand" href="#redeem">
         <span class="brand-mark" aria-hidden="true">S</span>
         <span>Supply AI 1</span>
-      </div>
-      <span class="mode">Demo</span>
+      </a>
+      <nav aria-label="Redemption">
+        <a id="redeem-link" href="#redeem" aria-current="page">Redeem</a>
+        <a id="status-link" href="#status">Status</a>
+      </nav>
     </div>
   </header>
   <main class="shell">
     <div class="workspace">
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow" lang="en">REDEMPTION</p>
-        <h1 id="page-title">Code စစ်ရန်</h1>
-        <p class="intro-copy">သင့် code နဲ့ သုံးလို့ရမယ့် package ကို ကြည့်ပါ။</p>
+        <span class="mode">Demo</span>
+        <h1 id="page-title">Redemption</h1>
+        <p class="intro-copy" id="page-description">Code စစ်ပြီး package ကို အတည်ပြုပါ။ Redeem လုပ်ပြီးရင် အခြေအနေကို ဒီမှာပဲ ကြည့်နိုင်ပါတယ်။</p>
         <aside class="demo-guide" aria-label="စမ်းသပ်ရန် code များ">
           <p>စမ်းသပ်ရန် code များ</p>
           <div class="sample-codes">
-            <button type="button" class="sample" data-code="DEMO-1234"><code>DEMO-1234</code><span>သုံးလို့ရ</span></button>
+            <button type="button" class="sample" data-code="DEMO-1234"><code>DEMO-1234</code><span>Redeem စမ်းရန်</span></button>
             <button type="button" class="sample" data-code="DEMO-USED"><code>DEMO-USED</code><span>သုံးပြီး</span></button>
           </div>
         </aside>
       </section>
-      <section class="panel" aria-label="Code စစ်မည့် form">
+      <section class="panel" aria-label="Redemption">
+        <ol class="steps" id="steps" aria-label="Redemption အဆင့်များ">
+          <li aria-current="step"><span>1</span> Code စစ်</li>
+          <li><span>2</span> အတည်ပြု</li>
+          <li><span>3</span> ရလဒ်</li>
+        </ol>
         <form id="check-form" novalidate>
           <label for="customer-code">သင့် code</label>
-          <input id="customer-code" name="code" type="text" placeholder="DEMO-1234" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="result">
-          <button id="submit" class="primary" type="submit">Code စစ်မယ် <span aria-hidden="true">→</span></button>
+          <input id="customer-code" name="code" type="text" placeholder="DEMO-1234" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button id="submit" class="primary" type="submit">Code စစ်မယ်</button>
         </form>
-        <div id="result" class="result" role="status" aria-atomic="true">
-          <p id="result-title">Package</p>
-          <p id="result-copy">Code စစ်ပြီးရင် package အချက်အလက်ကို ဒီမှာပြပါမယ်။</p>
+        <section id="confirmation" hidden aria-labelledby="confirm-title">
+          <h2 id="confirm-title" tabindex="-1">Package အတည်ပြုရန်</h2>
+          <dl class="details">
+            <div><dt>Package</dt><dd id="package-name"></dd></div>
+            <div><dt>သက်တမ်း</dt><dd id="package-duration"></dd></div>
+          </dl>
+          <div class="actions">
+            <button type="button" class="secondary" id="back">နောက်သို့</button>
+            <button type="button" class="primary" id="redeem">Redeem လုပ်မယ်</button>
+          </div>
+        </section>
+        <div id="result" class="result" role="status" aria-atomic="true" hidden>
+          <p id="result-title"></p>
+          <p id="result-copy"></p>
+          <p id="reference" class="reference" hidden></p>
         </div>
+        <button type="button" class="secondary followup" id="refresh" hidden>Status ပြန်စစ်မယ်</button>
+        <button type="button" class="secondary followup" id="start-over" hidden>နောက် code စစ်မယ်</button>
       </section>
     </div>
   </main>
