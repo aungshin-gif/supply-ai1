@@ -17,6 +17,70 @@ let generation = 0;
 let pollTimer;
 let request;
 let busy = false;
+let selectedProduct = '';
+let products = [];
+let loadingCatalog = false;
+
+function pickProduct(id) {
+  if (!products.some(product => product.id === id)) return false;
+  selectedProduct = id;
+  for (const button of find('#products').children) {
+    button.setAttribute('aria-pressed', String(button.dataset.product === id));
+  }
+  resetFlow();
+  return true;
+}
+
+async function loadProducts() {
+  if (loadingCatalog) return;
+  loadingCatalog = true;
+  const message = find('#catalog-message');
+  const retry = find('#catalog-retry');
+  message.hidden = false;
+  message.textContent = 'Products ယူနေပါတယ်။';
+  retry.hidden = true;
+  syncSamples();
+  try {
+    const response = await fetch(new URL('/api/v1/products', origin), { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Catalog unavailable');
+    const body = await response.json();
+    if (!Array.isArray(body.products) || body.products.length === 0
+        || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
+      throw new Error('Invalid catalog');
+    }
+    products = body.products;
+    const cards = products.map(product => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'product';
+      button.dataset.product = product.id;
+      button.setAttribute('aria-pressed', String(product.id === selectedProduct));
+      const category = document.createElement('span');
+      category.textContent = product.category;
+      const name = document.createElement('strong');
+      name.textContent = product.name;
+      const duration = document.createElement('span');
+      duration.textContent = `${number.format(product.durationMonths)} လ`;
+      button.append(category, name, duration);
+      button.addEventListener('click', () => pickProduct(product.id));
+      return button;
+    });
+    find('#products').replaceChildren(...cards);
+    message.hidden = true;
+  } catch {
+    message.textContent = 'Products မရသေးပါ။ ခဏစောင့်ပြီး ပြန်ယူပါ။';
+    retry.hidden = false;
+  } finally {
+    loadingCatalog = false;
+    syncSamples();
+  }
+}
+
+function syncSamples() {
+  for (const button of document.querySelectorAll('[data-code]')) {
+    button.disabled = view === 'redeem' && !products.some(product => product.id === button.dataset.product);
+  }
+}
 
 function setStep(step) {
   document.querySelectorAll('#steps li').forEach((item, index) => {
@@ -53,7 +117,8 @@ function resetFlow(keepCode = false) {
   request?.abort();
   if (!keepCode) input.value = '';
   code = '';
-  form.hidden = false;
+  form.hidden = view === 'redeem' && !selectedProduct;
+  find('#steps').hidden = view !== 'redeem' || !selectedProduct;
   confirmation.hidden = true;
   clearResult();
   setStep(1);
@@ -68,12 +133,13 @@ function showView() {
   find('#page-title').textContent = statusView ? 'Redemption Status' : 'Redemption';
   find('#page-description').textContent = statusView
     ? 'သုံးခဲ့တဲ့ code ကို ပြန်ထည့်ပြီး redeem အခြေအနေကို ကြည့်ပါ။'
-    : 'Code စစ်ပြီး package ကို အတည်ပြုပါ။ Redeem လုပ်ပြီးရင် အခြေအနေကို ဒီမှာပဲ ကြည့်နိုင်ပါတယ်။';
+    : 'Product ရွေးပြီး သင့် code ကို စစ်ပါ။ Package အတည်ပြုပြီးရင် Redeem လုပ်လို့ရပါတယ်။';
   submit.textContent = statusView ? 'Status စစ်မယ်' : 'Code စစ်မယ်';
-  find('#steps').hidden = statusView;
+  find('#catalog').hidden = statusView;
   find(statusView ? '#status-link' : '#redeem-link').setAttribute('aria-current', 'page');
   find(statusView ? '#redeem-link' : '#status-link').removeAttribute('aria-current');
   resetFlow(keepCode);
+  syncSamples();
 }
 
 function validPackage(info) {
@@ -95,6 +161,13 @@ function renderResponse(data, action) {
   if (data.status === 'already_used') {
     showResult('ဒီ code ကို သုံးပြီးပါပြီ', 'နောက် code တစ်ခု ထည့်စစ်နိုင်ပါတယ်။', 'notice');
     form.hidden = false;
+    return;
+  }
+  if (data.status === 'product_mismatch') {
+    confirmation.hidden = true;
+    form.hidden = false;
+    setStep(1);
+    showResult('ဒီ code က ရွေးထားတဲ့ product အတွက် မဟုတ်ပါ', 'Product ပြန်ရွေးပြီး code ပြန်စစ်ပေးပါ။', 'notice');
     return;
   }
   if (!validPackage(data.package)) throw new Error('Invalid package');
@@ -145,7 +218,7 @@ async function run(action) {
     const response = await fetch(new URL(`/api/v1/${action}`, origin), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify(action === 'status' ? { code } : { code, productId: selectedProduct }),
       cache: 'no-store',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
     });
@@ -192,7 +265,11 @@ form.addEventListener('submit', (event) => {
 
 for (const button of document.querySelectorAll('[data-code]')) {
   button.addEventListener('click', () => {
-    resetFlow();
+    if (view === 'redeem') {
+      if (!pickProduct(button.dataset.product)) return;
+    } else {
+      resetFlow();
+    }
     input.value = button.dataset.code;
     input.focus();
   });
@@ -208,4 +285,6 @@ startOver.addEventListener('click', () => {
   input.focus();
 });
 window.addEventListener('hashchange', showView);
+find('#catalog-retry').addEventListener('click', loadProducts);
 showView();
+loadProducts();

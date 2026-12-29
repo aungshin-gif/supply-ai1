@@ -27,22 +27,30 @@
       <section class="intro" aria-labelledby="page-title">
         <span class="mode">Demo</span>
         <h1 id="page-title">Redemption</h1>
-        <p class="intro-copy" id="page-description">Code စစ်ပြီး package ကို အတည်ပြုပါ။ Redeem လုပ်ပြီးရင် အခြေအနေကို ဒီမှာပဲ ကြည့်နိုင်ပါတယ်။</p>
+        <p class="intro-copy" id="page-description">Product ရွေးပြီး သင့် code ကို စစ်ပါ။ Package အတည်ပြုပြီးရင် Redeem လုပ်လို့ရပါတယ်။</p>
         <aside class="demo-guide" aria-label="စမ်းသပ်ရန် code များ">
           <p>စမ်းသပ်ရန် code များ</p>
           <div class="sample-codes">
-            <button type="button" class="sample" data-code="DEMO-1234"><code>DEMO-1234</code><span>Redeem စမ်းရန်</span></button>
-            <button type="button" class="sample" data-code="DEMO-USED"><code>DEMO-USED</code><span>သုံးပြီး</span></button>
+            <button type="button" class="sample" data-code="DEMO-1234" data-product="chatgpt-plus"><code>DEMO-1234</code><span>ChatGPT</span></button>
+            <button type="button" class="sample" data-code="DEMO-CLAUDE" data-product="claude-pro"><code>DEMO-CLAUDE</code><span>Claude</span></button>
+            <button type="button" class="sample" data-code="DEMO-GEMINI" data-product="gemini-ai-pro"><code>DEMO-GEMINI</code><span>Gemini</span></button>
+            <button type="button" class="sample" data-code="DEMO-USED" data-product="chatgpt-plus"><code>DEMO-USED</code><span>သုံးပြီး</span></button>
           </div>
         </aside>
       </section>
       <section class="panel" aria-label="Redemption">
-        <ol class="steps" id="steps" aria-label="Redemption အဆင့်များ">
+        <section id="catalog" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Product ရွေးရန်</h2>
+          <div id="products" class="products"></div>
+          <p id="catalog-message" role="status">Products ယူနေပါတယ်။</p>
+          <button id="catalog-retry" class="secondary" type="button" hidden>ပြန်ယူမယ်</button>
+        </section>
+        <ol class="steps" id="steps" aria-label="Redemption အဆင့်များ" hidden>
           <li aria-current="step"><span>1</span> Code စစ်</li>
           <li><span>2</span> အတည်ပြု</li>
           <li><span>3</span> ရလဒ်</li>
         </ol>
-        <form id="check-form" novalidate>
+        <form id="check-form" novalidate hidden>
           <label for="customer-code">သင့် code</label>
           <input id="customer-code" name="code" type="text" placeholder="DEMO-1234" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
           <button id="submit" class="primary" type="submit">Code စစ်မယ်</button>
