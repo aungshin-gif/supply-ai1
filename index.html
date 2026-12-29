@@ -6,8 +6,8 @@
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261229-3">
-  <script defer src="./app.js?v=20261229-3"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261229-4">
+  <script defer src="./app.js?v=20261229-4"></script>
 </head>
 <body>
   <header class="site-header">
@@ -117,6 +117,15 @@
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
+          <section id="demo-session" class="demo-session" aria-labelledby="demo-session-title" hidden>
+            <span class="session-icon" aria-hidden="true"></span>
+            <div class="session-copy">
+              <h3 id="demo-session-title">Demo session file</h3>
+              <p>Try attaching a built-in sample. This demo does not upload files.</p>
+              <p id="demo-session-name" class="session-name" role="status" hidden></p>
+            </div>
+            <button id="demo-session-toggle" class="secondary" type="button">Attach sample</button>
+          </section>
           <div class="actions">
             <button type="button" class="secondary" id="back">Edit code</button>
             <button type="button" class="primary" id="redeem">Confirm redemption</button>

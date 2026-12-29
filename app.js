@@ -7,6 +7,9 @@ const input = find('#customer-code');
 const submit = find('#submit');
 const result = find('#result');
 const confirmation = find('#confirmation');
+const demoSession = find('#demo-session');
+const demoSessionToggle = find('#demo-session-toggle');
+const demoSessionName = find('#demo-session-name');
 const redeem = find('#redeem');
 const refresh = find('#refresh');
 const startOver = find('#start-over');
@@ -40,14 +43,17 @@ const demoCodes = new Map([
 const productRequirements = new Map([
   ['chatgpt-plus', {
     code: 'DEMO-1234',
+    sampleSession: 'chatgpt-session.demo.json',
     note: 'This demo covers ChatGPT Plus. iOS plans and Codex credits use separate codes.',
   }],
   ['grok-plus', {
     code: 'DEMO-GROK',
+    sampleSession: 'grok-session.demo.json',
     note: 'Use a code for Grok Plus. Premium, Super, and Ultra use separate codes.',
   }],
   ['gemini-ai-pro', {
     code: 'DEMO-GEMINI',
+    sampleSession: 'gemini-session.demo.json',
     note: 'This demo covers Google AI Pro. Live plans can have regional eligibility requirements.',
   }],
 ]);
@@ -231,6 +237,7 @@ function setBusy(value) {
   for (const control of [submit, redeem, refresh]) control.disabled = value;
   for (const control of find('#products').children) control.disabled = value;
   requirementsUse.disabled = value;
+  demoSessionToggle.disabled = value;
   input.readOnly = value;
   syncSamples();
 }
@@ -262,6 +269,14 @@ function showResult(heading, detail, tone = '', reference = '') {
 
 function showCodeEntry(visible) {
   codeEntry.hidden = !visible;
+}
+
+function resetDemoSession(productId = '') {
+  demoSession.hidden = !productRequirements.get(productId)?.sampleSession;
+  demoSession.dataset.attached = 'false';
+  demoSessionName.textContent = '';
+  demoSessionName.hidden = true;
+  demoSessionToggle.textContent = 'Attach sample';
 }
 
 function updateRequirements(product) {
@@ -296,6 +311,7 @@ function resetFlow(keepCode = false) {
   showCodeEntry(view === 'status' || (view === 'redeem' && Boolean(product)));
   find('#steps').hidden = view !== 'redeem';
   confirmation.hidden = true;
+  resetDemoSession();
   clearResult();
   setStep(product ? 2 : 1);
   setBusy(false);
@@ -373,6 +389,7 @@ function renderResponse(data, action) {
     else icon.removeAttribute('src');
     find('#package-duration').textContent = `${formatDuration(data.package.durationMonths)}`;
     showCodeEntry(false);
+    resetDemoSession(selectedProduct);
     confirmation.hidden = false;
     clearResult();
     setStep(3);
@@ -472,6 +489,15 @@ requirementsUse.addEventListener('click', () => {
   input.value = example;
   input.dispatchEvent(new Event('input'));
   input.focus();
+});
+demoSessionToggle.addEventListener('click', () => {
+  const sample = productRequirements.get(selectedProduct)?.sampleSession;
+  if (busy || confirmation.hidden || !sample) return;
+  const attached = demoSession.dataset.attached !== 'true';
+  demoSession.dataset.attached = String(attached);
+  demoSessionName.textContent = attached ? `Sample attached: ${sample}` : 'Sample removed.';
+  demoSessionName.hidden = false;
+  demoSessionToggle.textContent = attached ? 'Remove sample' : 'Attach sample';
 });
 find('#back').addEventListener('click', () => {
   resetFlow(true);
