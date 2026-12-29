@@ -461,7 +461,7 @@ function renderResponse(data, action) {
     showResult('Redemption rejected', 'This demo redemption was declined. Try another demo code.', 'rejected', data.reference);
     showActions({ canRestart: true, canReplay });
   } else {
-    showResult('Redeeming…', packageSummary(data.package), 'pending', data.reference);
+    showResult('Processing', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
     pollTimer = setTimeout(() => run('status'), 1200);
   }
@@ -476,7 +476,7 @@ async function run(action) {
   if (action === 'redeem') {
     confirmation.hidden = true;
     setStep(4);
-    showResult('Redeeming…', 'Please wait while the redemption is processed.', 'pending');
+    showResult('Processing', 'Please wait while the redemption is processed.', 'pending');
     result.focus({ preventScroll: true });
     result.scrollIntoView({ block: 'nearest' });
   } else if (action !== 'status' || result.hidden) {
