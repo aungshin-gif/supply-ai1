@@ -6,8 +6,8 @@
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261229-4">
-  <script defer src="./app.js?v=20261229-4"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261229-5">
+  <script defer src="./app.js?v=20261229-5"></script>
 </head>
 <body>
   <header class="site-header">
@@ -111,27 +111,28 @@
             <p class="requirements-note" id="requirements-note"></p>
           </aside>
         </div>
+        <section id="demo-session" class="demo-session" aria-labelledby="demo-session-title" hidden>
+          <span class="session-icon" aria-hidden="true"></span>
+          <div class="session-copy">
+            <h3 id="demo-session-title">Demo session file</h3>
+            <p>Preview a built-in sample for the selected product.</p>
+            <p id="demo-session-name" class="session-name" role="status" hidden></p>
+          </div>
+          <button id="demo-session-toggle" class="secondary" type="button">Attach sample</button>
+          <pre id="demo-session-preview" class="session-preview" aria-label="Sample file contents" hidden></pre>
+        </section>
         <section id="confirmation" hidden aria-labelledby="confirm-title">
           <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
           <dl class="details">
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
-          <section id="demo-session" class="demo-session" aria-labelledby="demo-session-title" hidden>
-            <span class="session-icon" aria-hidden="true"></span>
-            <div class="session-copy">
-              <h3 id="demo-session-title">Demo session file</h3>
-              <p>Try attaching a built-in sample. This demo does not upload files.</p>
-              <p id="demo-session-name" class="session-name" role="status" hidden></p>
-            </div>
-            <button id="demo-session-toggle" class="secondary" type="button">Attach sample</button>
-          </section>
           <div class="actions">
             <button type="button" class="secondary" id="back">Edit code</button>
             <button type="button" class="primary" id="redeem">Confirm redemption</button>
           </div>
         </section>
-        <div id="result" class="result" hidden>
+        <div id="result" class="result" tabindex="-1" hidden>
           <div class="result-summary">
             <span class="result-indicator" aria-hidden="true"></span>
             <div role="status" aria-atomic="true">
@@ -139,6 +140,7 @@
               <p id="result-copy"></p>
             </div>
           </div>
+          <div class="result-progress" aria-hidden="true"><span></span></div>
           <div id="reference" class="reference" hidden>
             <div><span>Reference</span><code id="reference-value"></code></div>
             <button type="button" class="secondary" id="copy-reference">Copy</button>
@@ -148,6 +150,7 @@
         <div class="actions followup" id="followup" hidden>
           <button type="button" class="secondary" id="refresh" hidden>Refresh status</button>
           <button type="button" class="secondary" id="start-over" hidden>Check another code</button>
+          <button type="button" class="secondary" id="restart-demo" hidden>Restart demo</button>
         </div>
       </section>
 

@@ -214,7 +214,7 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 
 .demo-session {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;
-  padding: 0.8rem 0.85rem; margin: 0 0 0.95rem; border: 1px dashed var(--strong-line);
+  padding: 0.8rem 0.85rem; margin: 1rem 0 0.95rem; border: 1px dashed var(--strong-line);
   border-radius: 10px; background: #fcf9f3;
 }
 .session-icon {
@@ -231,6 +231,11 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 .session-copy .session-name { color: #38613b; overflow-wrap: anywhere; }
 .demo-session[data-attached="true"] { background: #f1f6ee; border-color: #96ad91; }
 .demo-session .secondary { min-height: 36px; padding-inline: 0.65rem; font-size: 0.8rem; }
+.session-preview {
+  flex-basis: 100%; padding: 0.55rem 0.65rem; margin: 0;
+  border: 1px solid #cfdec8; border-radius: 7px; color: #355738; background: #f8fbf6;
+  font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere;
+}
 
 .result {
   background: #f7f2e9; border: 1px solid var(--line); border-radius: 10px; margin-top: 0.95rem;
@@ -240,7 +245,7 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 .result[data-tone="notice"] { background: #faf0e1; border-color: #e8d0ad; }
 .result-summary { display: flex; align-items: flex-start; gap: 0.6rem; }
 .result-indicator {
-  display: none; flex: 0 0 23px; width: 23px; height: 23px; border-radius: 50%; margin-top: 0.15rem;
+  display: none; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; margin-top: 0.15rem;
 }
 .result[data-tone="pending"] .result-indicator {
   display: block; border: 2px solid #e6c5b5; border-top-color: var(--accent);
@@ -250,9 +255,15 @@ input[aria-invalid="true"] { border-color: var(--accent); }
   background: #527247;
 }
 .result[data-tone="success"] .result-indicator::after {
-  content: ""; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 2px 2px;
+  content: ""; width: 11px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px;
   transform: translateY(-1px) rotate(-45deg);
 }
+.result-progress {
+  display: none; margin-top: 0.78rem; height: 5px; border-radius: 999px;
+  background: #e7cdbf; overflow: hidden;
+}
+.result[data-tone="pending"] .result-progress { display: block; }
+.result-progress span { display: block; height: 100%; width: 45%; border-radius: inherit; background: var(--accent); }
 .result p { margin: 0; line-height: 1.7; }
 .result p + p { margin-top: 0.25rem; }
 #result-title { font-weight: 720; }
@@ -294,13 +305,14 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
   .product { transition: background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease; }
-  .product[aria-pressed="true"] { animation: product-select 220ms ease-out; }
+  .product[aria-pressed="true"] { animation: product-select 310ms ease-out; }
   .steps li span { transition: background-color 170ms ease, color 170ms ease; }
-  .code-entry:not([hidden]), #confirmation:not([hidden]), .result:not([hidden]) {
-    animation: panel-enter 240ms ease-out both;
+  .code-entry:not([hidden]), #confirmation:not([hidden]), .demo-session:not([hidden]), .result:not([hidden]) {
+    animation: panel-enter 320ms ease-out both;
   }
   .result[data-tone="pending"] .result-indicator { animation: spin 850ms linear infinite; }
-  .result[data-tone="success"] .result-indicator { animation: check-enter 290ms ease-out both; }
+  .result[data-tone="pending"] .result-progress span { animation: progress-sweep 1.25s ease-in-out infinite; }
+  .result[data-tone="success"] .result-indicator { animation: check-enter 620ms ease-out both; }
 }
 
 @keyframes product-select {
@@ -312,7 +324,12 @@ input[aria-invalid="true"] { border-color: var(--accent); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes progress-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(230%); }
+}
 @keyframes check-enter {
-  from { opacity: 0; transform: scale(0.72); }
-  to { opacity: 1; transform: scale(1); }
+  0% { opacity: 0; transform: scale(0.65); box-shadow: 0 0 0 0 rgb(82 114 71 / 40%); }
+  42% { opacity: 1; transform: scale(1.17); }
+  100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 12px rgb(82 114 71 / 0%); }
 }

@@ -10,9 +10,11 @@ const confirmation = find('#confirmation');
 const demoSession = find('#demo-session');
 const demoSessionToggle = find('#demo-session-toggle');
 const demoSessionName = find('#demo-session-name');
+const demoSessionPreview = find('#demo-session-preview');
 const redeem = find('#redeem');
 const refresh = find('#refresh');
 const startOver = find('#start-over');
+const restartDemo = find('#restart-demo');
 const followup = find('#followup');
 const referenceValue = find('#reference-value');
 const copyReference = find('#copy-reference');
@@ -242,10 +244,11 @@ function setBusy(value) {
   syncSamples();
 }
 
-function showActions({ canRefresh = false, canRestart = false } = {}) {
+function showActions({ canRefresh = false, canRestart = false, canReplay = false } = {}) {
   refresh.hidden = !canRefresh;
   startOver.hidden = !canRestart;
-  followup.hidden = !canRefresh && !canRestart;
+  restartDemo.hidden = !canReplay;
+  followup.hidden = !canRefresh && !canRestart && !canReplay;
 }
 
 function clearResult() {
@@ -276,6 +279,8 @@ function resetDemoSession(productId = '') {
   demoSession.dataset.attached = 'false';
   demoSessionName.textContent = '';
   demoSessionName.hidden = true;
+  demoSessionPreview.textContent = '';
+  demoSessionPreview.hidden = true;
   demoSessionToggle.textContent = 'Attach sample';
 }
 
@@ -311,7 +316,7 @@ function resetFlow(keepCode = false) {
   showCodeEntry(view === 'status' || (view === 'redeem' && Boolean(product)));
   find('#steps').hidden = view !== 'redeem';
   confirmation.hidden = true;
-  resetDemoSession();
+  resetDemoSession(view === 'redeem' ? product?.id : '');
   clearResult();
   setStep(product ? 2 : 1);
   setBusy(false);
@@ -389,7 +394,6 @@ function renderResponse(data, action) {
     else icon.removeAttribute('src');
     find('#package-duration').textContent = `${formatDuration(data.package.durationMonths)}`;
     showCodeEntry(false);
-    resetDemoSession(selectedProduct);
     confirmation.hidden = false;
     clearResult();
     setStep(3);
@@ -410,7 +414,7 @@ function renderResponse(data, action) {
   setStep(4);
   if (data.status === 'succeeded') {
     showResult('Demo redemption complete', packageSummary(data.package), 'success', data.reference);
-    showActions({ canRestart: true });
+    showActions({ canRestart: true, canReplay: useBrowserDemo && view === 'redeem' && demoCodes.has(code) });
   } else {
     showResult('Redemption in progress', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
@@ -435,6 +439,10 @@ async function run(action) {
     if (current !== generation) return;
     showActions();
     renderResponse(data, action);
+    if (!result.hidden && (action === 'redeem' || (action === 'check' && codeEntry.hidden))) {
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ block: 'nearest' });
+    }
   } catch {
     if (current !== generation) return;
     if (action === 'redeem' || (action === 'status' && codeEntry.hidden)) {
@@ -492,12 +500,32 @@ requirementsUse.addEventListener('click', () => {
 });
 demoSessionToggle.addEventListener('click', () => {
   const sample = productRequirements.get(selectedProduct)?.sampleSession;
-  if (busy || confirmation.hidden || !sample) return;
+  if (busy || demoSession.hidden || !sample) return;
   const attached = demoSession.dataset.attached !== 'true';
   demoSession.dataset.attached = String(attached);
   demoSessionName.textContent = attached ? `Sample attached: ${sample}` : 'Sample removed.';
   demoSessionName.hidden = false;
+  demoSessionPreview.textContent = attached
+    ? JSON.stringify({ demo: true, product: selectedProduct }, null, 2)
+    : '';
+  demoSessionPreview.hidden = !attached;
   demoSessionToggle.textContent = attached ? 'Remove sample' : 'Attach sample';
+});
+restartDemo.addEventListener('click', () => {
+  if (!useBrowserDemo || view !== 'redeem' || busy || restartDemo.hidden) return;
+  const retryCode = code;
+  const item = demoCodes.get(retryCode);
+  if (!item || item.used || item.productId !== selectedProduct) return;
+  const key = storagePrefix + retryCode;
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // The current page may only have an in-memory demo record.
+  }
+  demoRecords.delete(key);
+  resetFlow();
+  input.value = retryCode;
+  input.focus();
 });
 find('#back').addEventListener('click', () => {
   resetFlow(true);
