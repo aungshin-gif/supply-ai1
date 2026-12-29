@@ -11,6 +11,10 @@ const demoSession = find('#demo-session');
 const demoSessionToggle = find('#demo-session-toggle');
 const demoSessionName = find('#demo-session-name');
 const demoSessionPreview = find('#demo-session-preview');
+const sessionSampleText = find('#session-sample-text');
+const sessionCopySample = find('#session-copy-sample');
+const sessionPasteInput = find('#session-paste-input');
+const sessionPasteStatus = find('#session-paste-status');
 const redeem = find('#redeem');
 const refresh = find('#refresh');
 const startOver = find('#start-over');
@@ -46,16 +50,19 @@ const productRequirements = new Map([
   ['chatgpt-plus', {
     code: 'DEMO-1234',
     sampleSession: 'chatgpt-session.demo.json',
+    sampleText: 'GAMEPAY-DEMO-CHATGPT',
     note: 'This demo covers ChatGPT Plus. iOS plans and Codex credits use separate codes.',
   }],
   ['grok-plus', {
     code: 'DEMO-GROK',
     sampleSession: 'grok-session.demo.json',
+    sampleText: 'GAMEPAY-DEMO-GROK',
     note: 'Use a code for Grok Plus. Premium, Super, and Ultra use separate codes.',
   }],
   ['gemini-ai-pro', {
     code: 'DEMO-GEMINI',
     sampleSession: 'gemini-session.demo.json',
+    sampleText: 'GAMEPAY-DEMO-GEMINI',
     note: 'This demo covers Google AI Pro. Live plans can have regional eligibility requirements.',
   }],
 ]);
@@ -240,6 +247,8 @@ function setBusy(value) {
   for (const control of find('#products').children) control.disabled = value;
   requirementsUse.disabled = value;
   demoSessionToggle.disabled = value;
+  sessionCopySample.disabled = value;
+  sessionPasteInput.disabled = value;
   input.readOnly = value;
   syncSamples();
 }
@@ -275,13 +284,38 @@ function showCodeEntry(visible) {
 }
 
 function resetDemoSession(productId = '') {
-  demoSession.hidden = !productRequirements.get(productId)?.sampleSession;
+  const config = productRequirements.get(productId);
+  demoSession.hidden = !config?.sampleSession;
   demoSession.dataset.attached = 'false';
   demoSessionName.textContent = '';
   demoSessionName.hidden = true;
   demoSessionPreview.textContent = '';
   demoSessionPreview.hidden = true;
   demoSessionToggle.textContent = 'Attach sample';
+  sessionSampleText.textContent = config?.sampleText ?? '';
+  sessionPasteInput.value = '';
+  sessionPasteInput.removeAttribute('aria-invalid');
+  showSessionPasteStatus('');
+}
+
+function showSessionPasteStatus(message, invalid = false) {
+  sessionPasteStatus.textContent = message;
+  sessionPasteStatus.hidden = !message;
+  sessionPasteStatus.dataset.invalid = String(invalid);
+}
+
+function setDemoSessionAttached(attached) {
+  const sample = productRequirements.get(selectedProduct)?.sampleSession;
+  if (!sample || demoSession.hidden) return;
+  demoSession.dataset.attached = String(attached);
+  demoSessionName.textContent = attached ? `Sample attached: ${sample}` : 'Sample removed.';
+  demoSessionName.hidden = false;
+  demoSessionPreview.textContent = attached
+    ? JSON.stringify({ demo: true, product: selectedProduct }, null, 2)
+    : '';
+  demoSessionPreview.hidden = !attached;
+  demoSessionToggle.textContent = attached ? 'Remove sample' : 'Attach sample';
+  if (!attached) sessionPasteInput.value = '';
 }
 
 function updateRequirements(product) {
@@ -499,17 +533,41 @@ requirementsUse.addEventListener('click', () => {
   input.focus();
 });
 demoSessionToggle.addEventListener('click', () => {
-  const sample = productRequirements.get(selectedProduct)?.sampleSession;
+  if (busy || demoSession.hidden) return;
+  setDemoSessionAttached(demoSession.dataset.attached !== 'true');
+  sessionPasteInput.removeAttribute('aria-invalid');
+  showSessionPasteStatus('');
+});
+sessionCopySample.addEventListener('click', async () => {
+  const sample = productRequirements.get(selectedProduct)?.sampleText;
   if (busy || demoSession.hidden || !sample) return;
-  const attached = demoSession.dataset.attached !== 'true';
-  demoSession.dataset.attached = String(attached);
-  demoSessionName.textContent = attached ? `Sample attached: ${sample}` : 'Sample removed.';
-  demoSessionName.hidden = false;
-  demoSessionPreview.textContent = attached
-    ? JSON.stringify({ demo: true, product: selectedProduct }, null, 2)
-    : '';
-  demoSessionPreview.hidden = !attached;
-  demoSessionToggle.textContent = attached ? 'Remove sample' : 'Attach sample';
+  try {
+    await navigator.clipboard.writeText(sample);
+    if (sample === sessionSampleText.textContent) showSessionPasteStatus('Copied. Paste it in the field below.');
+  } catch {
+    if (sample === sessionSampleText.textContent) showSessionPasteStatus('Select and copy the demo text shown above.');
+  }
+});
+sessionPasteInput.addEventListener('paste', event => {
+  event.preventDefault();
+  if (busy || demoSession.hidden) return;
+  const sample = productRequirements.get(selectedProduct)?.sampleText;
+  if (!sample || event.clipboardData?.getData('text/plain').trim() !== sample) {
+    sessionPasteInput.value = '';
+    sessionPasteInput.setAttribute('aria-invalid', 'true');
+    if (demoSession.dataset.attached === 'true') setDemoSessionAttached(false);
+    showSessionPasteStatus('Paste the demo text shown above.', true);
+    return;
+  }
+  sessionPasteInput.value = sample;
+  sessionPasteInput.removeAttribute('aria-invalid');
+  setDemoSessionAttached(true);
+  showSessionPasteStatus('Demo text accepted.');
+});
+sessionPasteInput.addEventListener('beforeinput', event => event.preventDefault());
+sessionPasteInput.addEventListener('drop', event => event.preventDefault());
+sessionPasteInput.addEventListener('input', () => {
+  sessionPasteInput.value = '';
 });
 restartDemo.addEventListener('click', () => {
   if (!useBrowserDemo || view !== 'redeem' || busy || restartDemo.hidden) return;

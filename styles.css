@@ -231,6 +231,15 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 .session-copy .session-name { color: #38613b; overflow-wrap: anywhere; }
 .demo-session[data-attached="true"] { background: #f1f6ee; border-color: #96ad91; }
 .demo-session .secondary { min-height: 36px; padding-inline: 0.65rem; font-size: 0.8rem; }
+.session-paste {
+  flex: 1 1 100%; min-width: 0; display: grid; gap: 0.45rem;
+  padding-top: 0.6rem; border-top: 1px solid var(--line);
+}
+.session-sample { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.65rem; }
+.session-sample code { font-size: 0.78rem; font-weight: 720; overflow-wrap: anywhere; }
+.session-paste label { font-size: 0.82rem; }
+.session-paste p { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.4; }
+#session-paste-status[data-invalid="true"] { color: var(--accent-hover); }
 .session-preview {
   flex-basis: 100%; padding: 0.55rem 0.65rem; margin: 0;
   border: 1px solid #cfdec8; border-radius: 7px; color: #355738; background: #f8fbf6;
