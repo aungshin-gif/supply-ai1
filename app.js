@@ -22,6 +22,76 @@ const logos = new Map([
   ['Gemini', './logos/gemini.png'],
 ]);
 
+const demoProducts = Object.freeze([
+  { id: 'chatgpt-plus', category: 'ChatGPT', name: 'ChatGPT Plus', durationMonths: 1 },
+  { id: 'grok-plus', category: 'Grok', name: 'Grok Plus', durationMonths: 1 },
+  { id: 'gemini-ai-pro', category: 'Gemini', name: 'Google AI Pro', durationMonths: 1 },
+]);
+
+const demoCodes = new Map([
+  ['DEMO-1234', { productId: 'chatgpt-plus', name: 'Demo Plus' }],
+  ['DEMO-USED', { productId: 'chatgpt-plus', used: true }],
+  ['DEMO-GROK', { productId: 'grok-plus' }],
+  ['DEMO-GEMINI', { productId: 'gemini-ai-pro' }],
+]);
+const demoRecords = new Map();
+const storagePrefix = `gamepay-vol2-demo:v1:${location.pathname}:`;
+const demoDelay = 2500;
+
+function readRecord(key) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (typeof stored?.reference === 'string' && Number.isFinite(stored.completeAt)) return stored;
+  } catch {
+    // Private browsing and storage restrictions can limit the demo to this page.
+  }
+  return demoRecords.get(key);
+}
+
+function createRecord(key) {
+  const reference = globalThis.crypto?.randomUUID?.()
+    ?? `DEMO-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const record = { reference, completeAt: Date.now() + demoDelay };
+  demoRecords.set(key, record);
+  try {
+    localStorage.setItem(key, JSON.stringify(record));
+  } catch {
+    // The in-memory copy keeps the current page usable.
+  }
+  return record;
+}
+
+async function runDemoRequest(action, body, signal) {
+  if (signal?.aborted) throw new Error('Request cancelled');
+  if (action === 'products') return { products: demoProducts };
+
+  const { code, productId } = body;
+  const item = demoCodes.get(code);
+  if (!item) return { status: 'not_found' };
+  if (action !== 'status' && productId !== item.productId) return { status: 'product_mismatch' };
+  if (item.used) return { status: 'already_used' };
+
+  const product = demoProducts.find(entry => entry.id === item.productId);
+  const info = { name: item.name ?? product.name, durationMonths: product.durationMonths };
+  const key = storagePrefix + code;
+  let record = readRecord(key);
+  if (!record && action === 'redeem') {
+    const getOrCreate = () => {
+      if (signal?.aborted) throw new Error('Request cancelled');
+      return readRecord(key) ?? createRecord(key);
+    };
+    record = navigator.locks
+      ? await navigator.locks.request(key, getOrCreate)
+      : getOrCreate();
+  }
+  if (!record) return { status: 'available', package: info };
+  return {
+    status: Date.now() < record.completeAt ? 'processing' : 'succeeded',
+    package: info,
+    reference: record.reference,
+  };
+}
+
 let view = '';
 let code = '';
 let generation = 0;
@@ -38,19 +108,28 @@ function formatDuration(months) {
 
 async function requestData(action, { body, signal }) {
   if (useBrowserDemo) {
-    const { runDemoRequest } = await import('./demo-api.mjs');
     return runDemoRequest(action, body, signal);
   }
-  const options = { signal };
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 8000);
+  const options = { signal: controller.signal };
   if (body) {
     options.method = 'POST';
     options.headers = { 'Content-Type': 'application/json' };
     options.body = JSON.stringify(body);
     options.cache = 'no-store';
   }
-  const response = await fetch(new URL(`/api/v1/${action}`, origin), options);
-  if (!response.ok) throw new Error('Request failed');
-  return response.json();
+  try {
+    const response = await fetch(new URL(`/api/v1/${action}`, origin), options);
+    if (!response.ok) throw new Error('Request failed');
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
+  }
 }
 
 function pickProduct(id) {
@@ -74,7 +153,7 @@ async function loadProducts() {
   retry.hidden = true;
   syncSamples();
   try {
-    const body = await requestData('products', { signal: AbortSignal.timeout(8000) });
+    const body = await requestData('products', {});
     if (!Array.isArray(body.products) || body.products.length === 0
         || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
       throw new Error('Invalid catalog');
@@ -293,7 +372,7 @@ async function run(action) {
   try {
     const data = await requestData(action, {
       body: action === 'status' ? { code } : { code, productId: selectedProduct },
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
+      signal: request.signal,
     });
     if (current !== generation) return;
     showActions();
