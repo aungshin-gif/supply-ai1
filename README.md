@@ -10,7 +10,7 @@ Run both repositories together by starting the relay with `FRONTEND_DIR=../suppl
 | Grok Plus | `DEMO-GROK` |
 | Google AI Pro | `DEMO-GEMINI` |
 
-`DEMO-USED` exercises the already-used result on ChatGPT. `DEMO-0000` exercises a missing code. A customer code issued in the relay's private demo admin works with the product selected when it was issued.
+`DEMO-REJECT` under Grok Plus passes code check and shows a rejected result after the redeeming stage. `DEMO-USED` exercises the already-used result on ChatGPT. `DEMO-0000` exercises a missing code. A customer code issued in the relay's private demo admin works with the product selected when it was issued.
 
 On GitHub Pages, a blank `api-origin` uses a browser-only demo. It accepts the example codes above and keeps demo references and status in this browser. It does not accept codes issued by a relay. To connect a deployed relay, set the `api-origin` meta tag in `index.html` to its HTTPS origin and set the relay's `FRONTEND_ORIGIN` to the GitHub Pages origin. Elsewhere, a blank tag uses the same-origin relay for the combined demo.
 

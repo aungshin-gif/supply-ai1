@@ -44,6 +44,7 @@ const demoCodes = new Map([
   ['DEMO-1234', { productId: 'chatgpt-plus', name: 'Demo Plus' }],
   ['DEMO-USED', { productId: 'chatgpt-plus', used: true }],
   ['DEMO-GROK', { productId: 'grok-plus' }],
+  ['DEMO-REJECT', { productId: 'grok-plus', outcome: 'rejected' }],
   ['DEMO-GEMINI', { productId: 'gemini-ai-pro' }],
 ]);
 const productRequirements = new Map([
@@ -118,7 +119,7 @@ async function runDemoRequest(action, body, signal) {
   }
   if (!record) return { status: 'available', package: info };
   return {
-    status: Date.now() < record.completeAt ? 'processing' : 'succeeded',
+    status: Date.now() < record.completeAt ? 'processing' : item.outcome ?? 'succeeded',
     package: info,
     reference: record.reference,
   };
@@ -401,22 +402,24 @@ function packageSummary(info) {
   return `${info.name} · ${formatDuration(info.durationMonths)}`;
 }
 
+function showCodeIssue(heading, detail) {
+  confirmation.hidden = true;
+  showCodeEntry(true);
+  setStep(2);
+  showResult(heading, detail, 'notice');
+}
+
 function renderResponse(data, action) {
   if (data.status === 'not_found') {
-    showResult('Code not found', 'Check the letters and numbers, then try again.', 'notice');
-    showCodeEntry(true);
+    showCodeIssue('Code not found', 'Check the letters and numbers, then try again.');
     return;
   }
   if (data.status === 'already_used') {
-    showResult('This code has already been used', 'You can check a different code.', 'notice');
-    showCodeEntry(true);
+    showCodeIssue('This code has already been used', 'You can check a different code.');
     return;
   }
   if (data.status === 'product_mismatch') {
-    confirmation.hidden = true;
-    showCodeEntry(true);
-    setStep(2);
-    showResult('This code belongs to a different product', 'Choose the matching product and check the code again.', 'notice');
+    showCodeIssue('This code belongs to a different product', 'Choose the matching product and check the code again.');
     return;
   }
   if (!validPackage(data.package)) throw new Error('Invalid package');
@@ -443,18 +446,22 @@ function renderResponse(data, action) {
     showActions({ canRestart: codeEntry.hidden });
     return;
   }
-  if (!['processing', 'succeeded'].includes(data.status) || typeof data.reference !== 'string') {
+  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || typeof data.reference !== 'string') {
     throw new Error('Unexpected status');
   }
 
   confirmation.hidden = true;
   showCodeEntry(false);
   setStep(4);
+  const canReplay = useBrowserDemo && view === 'redeem' && demoCodes.has(code);
   if (data.status === 'succeeded') {
-    showResult('Demo redemption complete', packageSummary(data.package), 'success', data.reference);
-    showActions({ canRestart: true, canReplay: useBrowserDemo && view === 'redeem' && demoCodes.has(code) });
+    showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
+    showActions({ canRestart: true, canReplay });
+  } else if (data.status === 'rejected') {
+    showResult('Redemption rejected', 'This demo redemption was declined. Try another demo code.', 'rejected', data.reference);
+    showActions({ canRestart: true, canReplay });
   } else {
-    showResult('Redemption in progress', packageSummary(data.package), 'pending', data.reference);
+    showResult('Redeeming…', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
     pollTimer = setTimeout(() => run('status'), 1200);
   }
@@ -466,8 +473,14 @@ async function run(action) {
   const current = generation;
   request = new AbortController();
   setBusy(true);
-  if (action !== 'status' || result.hidden) {
-    showResult(action === 'redeem' ? 'Starting redemption' : 'Checking code', 'Please wait.', 'pending');
+  if (action === 'redeem') {
+    confirmation.hidden = true;
+    setStep(4);
+    showResult('Redeeming…', 'Please wait while the redemption is processed.', 'pending');
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'nearest' });
+  } else if (action !== 'status' || result.hidden) {
+    showResult('Checking code', 'Please wait.', 'pending');
   }
   try {
     const data = await requestData(action, {

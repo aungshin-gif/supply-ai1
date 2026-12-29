@@ -252,6 +252,7 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 }
 .result[data-tone="success"] { background: #edf3ea; border-color: #c8d8c2; }
 .result[data-tone="notice"] { background: #faf0e1; border-color: #e8d0ad; }
+.result[data-tone="rejected"] { background: #faf0ec; border-color: #e0b4a8; }
 .result-summary { display: flex; align-items: flex-start; gap: 0.6rem; }
 .result-indicator {
   display: none; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; margin-top: 0.15rem;
@@ -266,6 +267,12 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 .result[data-tone="success"] .result-indicator::after {
   content: ""; width: 11px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px;
   transform: translateY(-1px) rotate(-45deg);
+}
+.result[data-tone="rejected"] .result-indicator {
+  display: grid; place-items: center; background: #a7482d; color: white;
+}
+.result[data-tone="rejected"] .result-indicator::after {
+  content: "×"; font-size: 1.1rem; line-height: 1;
 }
 .result-progress {
   display: none; margin-top: 0.78rem; height: 5px; border-radius: 999px;
