@@ -1,5 +1,8 @@
 const find = (selector) => document.querySelector(selector);
 const form = find('#check-form');
+const codeEntry = find('#code-entry');
+const requirements = find('#requirements');
+const requirementsUse = find('#requirements-use');
 const input = find('#customer-code');
 const submit = find('#submit');
 const result = find('#result');
@@ -33,6 +36,20 @@ const demoCodes = new Map([
   ['DEMO-USED', { productId: 'chatgpt-plus', used: true }],
   ['DEMO-GROK', { productId: 'grok-plus' }],
   ['DEMO-GEMINI', { productId: 'gemini-ai-pro' }],
+]);
+const productRequirements = new Map([
+  ['chatgpt-plus', {
+    code: 'DEMO-1234',
+    note: 'This demo covers ChatGPT Plus. iOS plans and Codex credits use separate codes.',
+  }],
+  ['grok-plus', {
+    code: 'DEMO-GROK',
+    note: 'Use a code for Grok Plus. Premium, Super, and Ultra use separate codes.',
+  }],
+  ['gemini-ai-pro', {
+    code: 'DEMO-GEMINI',
+    note: 'This demo covers Google AI Pro. Live plans can have regional eligibility requirements.',
+  }],
 ]);
 const demoRecords = new Map();
 const storagePrefix = `gamepay-vol2-demo:v1:${location.pathname}:`;
@@ -203,6 +220,7 @@ function syncSamples() {
 
 function setStep(step) {
   document.querySelectorAll('#steps li').forEach((item, index) => {
+    item.classList.toggle('complete', index < step - 1);
     if (index === step - 1) item.setAttribute('aria-current', 'step');
     else item.removeAttribute('aria-current');
   });
@@ -212,6 +230,7 @@ function setBusy(value) {
   busy = value;
   for (const control of [submit, redeem, refresh]) control.disabled = value;
   for (const control of find('#products').children) control.disabled = value;
+  requirementsUse.disabled = value;
   input.readOnly = value;
   syncSamples();
 }
@@ -241,6 +260,27 @@ function showResult(heading, detail, tone = '', reference = '') {
   result.hidden = false;
 }
 
+function showCodeEntry(visible) {
+  codeEntry.hidden = !visible;
+}
+
+function updateRequirements(product) {
+  const visible = view === 'redeem' && Boolean(product);
+  const config = productRequirements.get(product?.id);
+  requirements.hidden = !visible;
+  codeEntry.dataset.requirements = String(visible);
+  find('#code-hint').textContent = view === 'status'
+    ? 'Use the same code you entered to start redemption.'
+    : 'Enter the code for the product you selected.';
+  input.placeholder = visible && config ? `e.g. ${config.code}` : 'Enter your code';
+  find('#requirements-copy').textContent = visible ? `Have a redemption code for ${product.name} ready.` : '';
+  find('#requirements-note').textContent = config
+    ? `${config.note} No sign-in is required for this demo.`
+    : 'Enter only a redemption code. Keep login details private.';
+  find('#requirements-code').textContent = config?.code ?? '';
+  find('#requirements-sample').hidden = !visible || !config;
+}
+
 function resetFlow(keepCode = false) {
   generation++;
   clearTimeout(pollTimer);
@@ -252,7 +292,8 @@ function resetFlow(keepCode = false) {
   const product = products.find(item => item.id === selectedProduct);
   selection.hidden = view !== 'redeem' || !product;
   selection.textContent = product?.name ?? '';
-  form.hidden = view === 'redeem' && !product;
+  updateRequirements(product);
+  showCodeEntry(view === 'status' || (view === 'redeem' && Boolean(product)));
   find('#steps').hidden = view !== 'redeem';
   confirmation.hidden = true;
   clearResult();
@@ -304,17 +345,17 @@ function packageSummary(info) {
 function renderResponse(data, action) {
   if (data.status === 'not_found') {
     showResult('Code not found', 'Check the letters and numbers, then try again.', 'notice');
-    form.hidden = false;
+    showCodeEntry(true);
     return;
   }
   if (data.status === 'already_used') {
     showResult('This code has already been used', 'You can check a different code.', 'notice');
-    form.hidden = false;
+    showCodeEntry(true);
     return;
   }
   if (data.status === 'product_mismatch') {
     confirmation.hidden = true;
-    form.hidden = false;
+    showCodeEntry(true);
     setStep(2);
     showResult('This code belongs to a different product', 'Choose the matching product and check the code again.', 'notice');
     return;
@@ -331,7 +372,7 @@ function renderResponse(data, action) {
     if (logo) icon.src = logo;
     else icon.removeAttribute('src');
     find('#package-duration').textContent = `${formatDuration(data.package.durationMonths)}`;
-    form.hidden = true;
+    showCodeEntry(false);
     confirmation.hidden = false;
     clearResult();
     setStep(3);
@@ -340,7 +381,7 @@ function renderResponse(data, action) {
   }
   if (data.status === 'available' && action === 'status') {
     showResult('Not redeemed yet', packageSummary(data.package));
-    showActions({ canRestart: form.hidden });
+    showActions({ canRestart: codeEntry.hidden });
     return;
   }
   if (!['processing', 'succeeded'].includes(data.status) || typeof data.reference !== 'string') {
@@ -348,13 +389,13 @@ function renderResponse(data, action) {
   }
 
   confirmation.hidden = true;
-  form.hidden = true;
+  showCodeEntry(false);
   setStep(4);
   if (data.status === 'succeeded') {
     showResult('Demo redemption complete', packageSummary(data.package), 'success', data.reference);
     showActions({ canRestart: true });
   } else {
-    showResult('Redemption in progress', packageSummary(data.package), '', data.reference);
+    showResult('Redemption in progress', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
     pollTimer = setTimeout(() => run('status'), 1200);
   }
@@ -367,7 +408,7 @@ async function run(action) {
   request = new AbortController();
   setBusy(true);
   if (action !== 'status' || result.hidden) {
-    showResult(action === 'redeem' ? 'Starting redemption' : 'Checking code', 'Please wait.');
+    showResult(action === 'redeem' ? 'Starting redemption' : 'Checking code', 'Please wait.', 'pending');
   }
   try {
     const data = await requestData(action, {
@@ -379,7 +420,7 @@ async function run(action) {
     renderResponse(data, action);
   } catch {
     if (current !== generation) return;
-    if (action === 'redeem' || (action === 'status' && form.hidden)) {
+    if (action === 'redeem' || (action === 'status' && codeEntry.hidden)) {
       confirmation.hidden = true;
       setStep(4);
       showResult('Redemption status is unavailable', 'Refresh status to see whether the request went through.', 'notice');
@@ -425,6 +466,13 @@ for (const button of document.querySelectorAll('[data-code]')) {
     input.focus();
   });
 }
+requirementsUse.addEventListener('click', () => {
+  const example = productRequirements.get(selectedProduct)?.code;
+  if (busy || !example) return;
+  input.value = example;
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+});
 find('#back').addEventListener('click', () => {
   resetFlow(true);
   input.focus();

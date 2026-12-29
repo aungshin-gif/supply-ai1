@@ -6,8 +6,8 @@
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script defer src="./app.js?v=20261229-2"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261229-3">
+  <script defer src="./app.js?v=20261229-3"></script>
 </head>
 <body>
   <header class="site-header">
@@ -91,14 +91,26 @@
           <p id="catalog-message" role="status">Loading products…</p>
           <button id="catalog-retry" class="secondary" type="button" hidden>Try again</button>
         </section>
-        <form id="check-form" novalidate hidden>
-          <div class="form-heading">
-            <label id="code-label" for="customer-code">Redemption code</label>
-            <span id="selected-product" class="selection" hidden></span>
-          </div>
-          <input id="customer-code" name="code" type="text" placeholder="Enter your code" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button id="submit" class="primary" type="submit">Check code</button>
-        </form>
+        <div id="code-entry" class="code-entry" hidden>
+          <form id="check-form" novalidate>
+            <div class="form-heading">
+              <label id="code-label" for="customer-code">Redemption code</label>
+              <span id="selected-product" class="selection" hidden></span>
+            </div>
+            <input id="customer-code" name="code" type="text" placeholder="Enter your code" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-hint" required>
+            <p class="field-hint" id="code-hint">Enter the code for the product you selected.</p>
+            <button id="submit" class="primary" type="submit">Check code</button>
+          </form>
+          <aside id="requirements" class="requirements" aria-labelledby="requirements-title" hidden>
+            <h3 id="requirements-title">Requirements</h3>
+            <p class="requirements-copy" id="requirements-copy"></p>
+            <div id="requirements-sample" class="requirements-sample" hidden>
+              <code id="requirements-code"></code>
+              <button id="requirements-use" class="secondary" type="button">Use demo code</button>
+            </div>
+            <p class="requirements-note" id="requirements-note"></p>
+          </aside>
+        </div>
         <section id="confirmation" hidden aria-labelledby="confirm-title">
           <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
           <dl class="details">
@@ -111,9 +123,12 @@
           </div>
         </section>
         <div id="result" class="result" hidden>
-          <div role="status" aria-atomic="true">
-            <p id="result-title"></p>
-            <p id="result-copy"></p>
+          <div class="result-summary">
+            <span class="result-indicator" aria-hidden="true"></span>
+            <div role="status" aria-atomic="true">
+              <p id="result-title"></p>
+              <p id="result-copy"></p>
+            </div>
           </div>
           <div id="reference" class="reference" hidden>
             <div><span>Reference</span><code id="reference-value"></code></div>

@@ -120,6 +120,7 @@ h1 {
 
 .panel {
   grid-area: panel;
+  container-type: inline-size;
   background: var(--surface); border: 1px solid var(--line); border-radius: 19px;
   box-shadow: 0 14px 40px rgb(61 45 26 / 6%); padding: clamp(1.15rem, 3.4vw, 2rem);
 }
@@ -151,10 +152,18 @@ h1 {
 }
 .steps li[aria-current] { color: var(--accent-hover); }
 .steps li[aria-current] span { color: white; background: var(--accent); }
+.steps li.complete span { color: var(--accent-hover); background: #f6e6da; }
 
 form { display: grid; gap: 0.7rem; }
-#catalog:not([hidden]) ~ form:not([hidden]),
+.code-entry { display: grid; align-items: start; gap: 0.82rem; }
+#catalog:not([hidden]) ~ .code-entry:not([hidden]),
 #catalog:not([hidden]) ~ #confirmation:not([hidden]) { margin-top: 1.15rem; }
+@container (min-width: 440px) {
+  .code-entry[data-requirements="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: 1rem;
+  }
+}
 .form-heading { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: space-between; align-items: center; }
 .selection { color: var(--accent-hover); font-size: 0.79rem; font-weight: 680; }
 label { font-weight: 680; font-size: 0.92rem; }
@@ -164,6 +173,19 @@ input {
 }
 input::placeholder { color: #777065; }
 input[aria-invalid="true"] { border-color: var(--accent); }
+.field-hint { margin: 0; color: var(--muted); line-height: 1.45; font-size: 0.8rem; }
+.requirements {
+  min-width: 0; padding: 0.82rem 0.9rem; border: 1px solid var(--line); border-radius: 11px;
+  background: #faf5ec;
+}
+.requirements h3 { margin: 0 0 0.35rem; font-size: 0.9rem; }
+.requirements p { margin: 0; color: var(--muted); font-size: 0.79rem; line-height: 1.5; }
+.requirements-sample {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem 0.65rem;
+  padding: 0.53rem 0; margin: 0.46rem 0; border-block: 1px solid var(--line);
+}
+.requirements-sample code { overflow-wrap: anywhere; font-size: 0.78rem; font-weight: 720; }
+.requirements-sample .secondary { min-height: 33px; padding: 0.3rem 0.52rem; font-size: 0.74rem; }
 .primary, .secondary {
   min-height: 45px; border-radius: 9px; padding: 0.55rem 0.88rem; font-size: 0.91rem; font-weight: 700;
 }
@@ -196,6 +218,21 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 }
 .result[data-tone="success"] { background: #edf3ea; border-color: #c8d8c2; }
 .result[data-tone="notice"] { background: #faf0e1; border-color: #e8d0ad; }
+.result-summary { display: flex; align-items: flex-start; gap: 0.6rem; }
+.result-indicator {
+  display: none; flex: 0 0 23px; width: 23px; height: 23px; border-radius: 50%; margin-top: 0.15rem;
+}
+.result[data-tone="pending"] .result-indicator {
+  display: block; border: 2px solid #e6c5b5; border-top-color: var(--accent);
+}
+.result[data-tone="success"] .result-indicator {
+  display: grid; place-items: center; color: #f6fcf6;
+  background: #527247;
+}
+.result[data-tone="success"] .result-indicator::after {
+  content: ""; width: 9px; height: 5px; border: solid currentColor; border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
 .result p { margin: 0; line-height: 1.7; }
 .result p + p { margin-top: 0.25rem; }
 #result-title { font-weight: 720; }
@@ -233,4 +270,29 @@ input[aria-invalid="true"] { border-color: var(--accent); }
   .product { min-height: 106px; padding: 0.54rem; }
   .product-logo { width: 28px; height: 28px; }
   .product strong { font-size: 0.78rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product { transition: background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease; }
+  .product[aria-pressed="true"] { animation: product-select 220ms ease-out; }
+  .steps li span { transition: background-color 170ms ease, color 170ms ease; }
+  .code-entry:not([hidden]), #confirmation:not([hidden]), .result:not([hidden]) {
+    animation: panel-enter 240ms ease-out both;
+  }
+  .result[data-tone="pending"] .result-indicator { animation: spin 850ms linear infinite; }
+  .result[data-tone="success"] .result-indicator { animation: check-enter 290ms ease-out both; }
+}
+
+@keyframes product-select {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(0.98); }
+}
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes check-enter {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
 }
