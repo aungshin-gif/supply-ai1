@@ -1,6 +1,6 @@
 .pricing-page { background: #f8f4ec; }
 .pricing-shell { padding-block: clamp(1.5rem, 4vw, 3.2rem) 3rem; }
-.pricing-back { display: inline-block; margin-bottom: .9rem; color: var(--muted); font-size: .88rem; font-weight: 690; }
+.pricing-back { margin-bottom: 1.1rem; }
 .pricing-heading {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .85rem;
   padding: clamp(1rem, 3.6vw, 2rem); border: 2px solid var(--button-edge); border-radius: 15px;
@@ -10,7 +10,26 @@
 .pricing-heading p { margin: .65rem 0 0; color: #62513c; font-size: .88rem; }
 .pricing-heading p:empty { display: none; }
 .pricing-start { display: inline-flex; align-items: center; gap: .85rem; text-decoration: none; box-shadow: none; }
-.pricing-rate { margin: 1.1rem 0; color: var(--muted); font-size: .83rem; }
+.pricing-currency-panel {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem;
+  margin: 1.35rem 0 1rem; padding: .75rem .9rem; border: 1px solid #cbbbdf; border-radius: 13px;
+  background: linear-gradient(115deg, #fff3fa, #efebfd 60%, #e9f2fd);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #e6deef;
+}
+.pricing-currency-panel h2 { margin: 0; color: #40305b; font-size: .93rem; }
+.pricing-rate { margin: .25rem 0 0; color: #5b5070; font-size: .78rem; }
+.pricing-currencies { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .38rem; width: min(100%, 22rem); }
+.pricing-currencies button {
+  min-height: 44px; padding: .3rem .15rem; border: 1px solid #b7a5d1; border-radius: 8px;
+  background: linear-gradient(#fffbff, #ece6f6); color: #42315d;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #b7a5d1; font-size: .78rem; font-weight: 790;
+}
+.pricing-currencies button:hover { background: #fff; }
+.pricing-currencies button[aria-pressed="true"] {
+  border-color: #4c3374; background: #64488e; color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff36, 0 2px 0 #4c3374;
+}
+.pricing-currencies button:active { transform: translateY(1px); }
 .pricing-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; margin: 1rem 0; }
 .pricing-filters { display: flex; flex-wrap: wrap; gap: .42rem; padding: .42rem; border-radius: 13px; background: #eee7da; box-shadow: inset 2px 2px 5px #44331d22, inset -2px -2px 5px #fff; }
 .pricing-filters button {
@@ -37,6 +56,17 @@
 .pricing-card[data-brand="codex"] .pricing-card-title { background: #edeafc; }
 .pricing-card[data-brand="grok"] .pricing-card-title { background: #f1e6fa; }
 .pricing-card[data-brand="gemini"] .pricing-card-title { background: #e5effc; }
+.pricing-card-brand { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.pricing-card-logo {
+  display: grid; place-items: center; overflow: hidden; width: 2.65rem; height: 2.65rem;
+  border: 1px solid #302b3c24; border-radius: 10px; background: #fffefb;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #302b3c18;
+}
+.pricing-card-logo img { display: block; width: 1.8rem; height: 1.8rem; object-fit: contain; }
+.pricing-card[data-brand="chatgpt"] .pricing-card-logo { display: flex; }
+.pricing-card[data-brand="chatgpt"] .pricing-card-logo img { flex: none; width: auto; height: 100%; }
+.pricing-card[data-brand="codex"] .pricing-card-logo { width: 6rem; }
+.pricing-card[data-brand="codex"] .pricing-card-logo img { width: 5.5rem; height: 100%; }
 .pricing-card h3 { margin: .45rem 0 .2rem; font-size: 1.12rem; }
 .pricing-card-detail { margin: 0; color: var(--muted); font-size: .82rem; }
 .pricing-tier { display: inline-block; padding: .18rem .52rem; border: 1px solid #7e633f; border-radius: 999px; background: #fff2cd; color: #584028; font-size: .73rem; font-weight: 760; }
@@ -48,16 +78,13 @@
 .pricing-sku { padding: .78rem .85rem .88rem; }
 .pricing-sku-head { display: flex; justify-content: space-between; align-items: start; gap: .45rem; }
 .pricing-sku-head h4 { margin: 0; font-size: .86rem; }
-.pricing-sku-id, .pricing-pending { color: var(--muted); font-size: .78rem; }
-.pricing-pending { margin: .65rem 0 0; }
+.pricing-sku-id, .pricing-price { color: var(--muted); font-size: .78rem; }
+.pricing-price { margin: .65rem 0 0; }
+.pricing-price.has-price {
+  color: #30243c; font-size: clamp(1.25rem, 3vw, 1.58rem); font-weight: 790;
+  line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
 .pricing-stock { padding: .19rem .43rem; border-radius: 6px; background: #eee9df; color: #544c3f; font-size: .73rem; font-weight: 720; white-space: nowrap; }
 .pricing-stock[data-stock="in-stock"] { background: #e2f3e2; color: #2c5b3c; }
 .pricing-stock[data-stock="low-stock"] { background: #fff1d5; color: #704d1d; }
 .pricing-stock[data-stock="sold-out"] { background: #f8e6e0; color: #7d3a30; }
-.pricing-values { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; margin: .62rem 0 0; }
-.pricing-values > div { min-width: 0; padding: .35rem .23rem; border: 1px solid #e8ded0; border-radius: 8px; background: #f8f4ed; text-align: center; }
-.pricing-values dt { color: var(--muted); font-size: .68rem; }
-.pricing-values dd { margin: 0; overflow-wrap: anywhere; font-size: .8rem; font-weight: 760; font-variant-numeric: tabular-nums; }
-@media (max-width: 420px) {
-  .pricing-values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}

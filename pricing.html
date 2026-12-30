@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-13">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-14">
-  <script defer src="./pricing.js?v=20261230-14"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-15">
+  <link rel="stylesheet" href="./pricing.css?v=20261230-15">
+  <script defer src="./pricing.js?v=20261230-15"></script>
 </head>
 <body class="pricing-page">
   <header class="site-header">
@@ -20,7 +20,7 @@
     </div>
   </header>
   <main class="shell pricing-shell">
-    <a class="pricing-back" href="./">← Redemption site</a>
+    <a class="back-key pricing-back" href="./"><span class="back-key-arrow" aria-hidden="true">←</span> Back to redemption</a>
     <section class="pricing-heading" aria-labelledby="pricing-title">
       <div>
         <h1 id="pricing-title">Stocks &amp; pricing</h1>
@@ -28,7 +28,19 @@
       </div>
       <a class="primary pricing-start" href="./#redeem">Start redemption <span aria-hidden="true">→</span></a>
     </section>
-    <p class="pricing-rate" id="exchange-note" hidden></p>
+    <section class="pricing-currency-panel" aria-labelledby="currency-title" hidden>
+      <div>
+        <h2 id="currency-title">Currency</h2>
+        <p class="pricing-rate" id="exchange-note"></p>
+      </div>
+      <div class="pricing-currencies" role="group" aria-labelledby="currency-title">
+        <button type="button" data-currency="USD" aria-label="USD, US dollar" aria-pressed="true">USD</button>
+        <button type="button" data-currency="MMK" aria-label="MMK, Myanmar kyat" aria-pressed="false">MMK</button>
+        <button type="button" data-currency="THB" aria-label="THB, Thai baht" aria-pressed="false">THB</button>
+        <button type="button" data-currency="EUR" aria-label="EUR, Euro" aria-pressed="false">EUR</button>
+        <button type="button" data-currency="CNY" aria-label="CNY, Chinese yuan" aria-pressed="false">CNY</button>
+      </div>
+    </section>
     <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
       <div class="pricing-filters" role="group" aria-label="Product categories">
         <button type="button" data-brand="all" aria-pressed="true">All products</button>
@@ -49,15 +61,21 @@
     </template>
     <template id="pricing-card">
       <article class="pricing-card">
-        <div class="pricing-card-title"><span class="pricing-tier"></span><h3></h3><p class="pricing-card-detail"></p></div>
+        <div class="pricing-card-title">
+          <div class="pricing-card-brand">
+            <span class="pricing-card-logo"><img alt="" decoding="async"></span>
+            <span class="pricing-tier"></span>
+          </div>
+          <h3></h3>
+          <p class="pricing-card-detail"></p>
+        </div>
         <div class="pricing-skus"></div>
       </article>
     </template>
     <template id="pricing-sku">
       <section class="pricing-sku">
         <div class="pricing-sku-head"><div><h4></h4><span class="pricing-sku-id"></span></div><span class="pricing-stock"></span></div>
-        <p class="pricing-pending">Retail price pending</p>
-        <dl class="pricing-values" hidden></dl>
+        <p class="pricing-price"></p>
       </section>
     </template>
   </main>

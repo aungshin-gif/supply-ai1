@@ -7,12 +7,14 @@ const brands = new Map([
 const stockLabels = new Map([
   ['in-stock', 'In stock'], ['low-stock', 'Low stock'], ['sold-out', 'Sold out'], ['unavailable', 'Stock unavailable'],
 ]);
-const currencies = new Map([['USD', 'USD'], ['MMK', 'MMK'], ['THB', 'Baht'], ['EUR', 'Euro'], ['CNY', 'Yuan']]);
+const currencyButtons = [...document.querySelectorAll('.pricing-currencies button')];
 const mmkPerUsd = 5700;
 const referenceUrl = 'https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,THB,EUR';
 const number = new Intl.NumberFormat('en');
-const money = new Map([...currencies.keys()].map(code => [code, new Intl.NumberFormat('en',
-  code === 'MMK' ? { maximumFractionDigits: 0 } : { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })]));
+const money = new Map(currencyButtons.map(({ dataset: { currency } }) => [currency, new Intl.NumberFormat('en', {
+  style: 'currency', currency, currencyDisplay: 'code',
+  maximumFractionDigits: currency === 'MMK' ? 0 : 2,
+})]));
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 const feedback = document.querySelector('#pricing-feedback');
 const catalog = document.querySelector('#pricing-catalog');
@@ -22,6 +24,7 @@ const filters = [...document.querySelectorAll('.pricing-filters button')];
 let data;
 let exchange;
 let selectedBrand = 'all';
+let selectedCurrency = 'USD';
 
 function isAvailable(sku) {
   return sku.stock === 'in-stock' || sku.stock === 'low-stock';
@@ -35,30 +38,26 @@ function usableExchange(value) {
 function showExchange() {
   const note = document.querySelector('#exchange-note');
   const fixedRate = `1 USD = ${number.format(mmkPerUsd)} MMK`;
-  note.textContent = exchange ? `Currency reference rates · ${exchange.date} · ${fixedRate}` : fixedRate;
-  note.hidden = false;
+  note.textContent = exchange ? `Rates as of ${exchange.date} · ${fixedRate}` : fixedRate;
 }
 
-function priceValues(node, yuan) {
-  const rates = exchange?.rates ?? {};
-  const multipliers = { ...rates, CNY: 1, MMK: rates.USD * mmkPerUsd };
-  const values = [...currencies].map(([code, label]) => {
-    const cell = document.createElement('div');
-    const term = document.createElement('dt');
-    const value = document.createElement('dd');
-    term.textContent = label;
-    value.textContent = Number.isFinite(multipliers[code])
-      ? money.get(code).format(yuan * multipliers[code]) : '—';
-    cell.append(term, value);
-    return cell;
-  });
-  node.replaceChildren(...values);
+function renderPrice(node, yuan) {
+  const rate = { ...exchange?.rates, CNY: 1, MMK: exchange?.rates.USD * mmkPerUsd }[selectedCurrency];
+  if (!Number.isFinite(yuan) || yuan < 0) {
+    node.textContent = 'Retail price pending';
+  } else if (!Number.isFinite(rate)) {
+    node.textContent = 'Exchange rate unavailable';
+  } else {
+    node.textContent = money.get(selectedCurrency).format(yuan * rate);
+    node.classList.add('has-price');
+  }
 }
 
-function renderCard(product, sku) {
+function renderCard(product, sku, logo) {
   const card = document.querySelector('#pricing-card').content.firstElementChild.cloneNode(true);
   card.dataset.brand = product.brand;
   card.dataset.tier = product.tier.toLowerCase();
+  card.querySelector('.pricing-card-logo img').src = logo;
   card.querySelector('.pricing-tier').textContent = product.tier;
   card.querySelector('h3').textContent = product.name;
   card.querySelector('.pricing-card-detail').textContent = product.detail;
@@ -71,13 +70,7 @@ function renderCard(product, sku) {
   stock.dataset.stock = sku.stock;
   stock.textContent = isAvailable(sku) && Number.isSafeInteger(sku.quantity)
     ? `${number.format(sku.quantity)} left` : stockLabels.get(sku.stock);
-  const yuan = data.retailCnyBySku[sku.sku];
-  if (Number.isFinite(yuan) && yuan >= 0) {
-    const values = row.querySelector('.pricing-values');
-    priceValues(values, yuan);
-    values.hidden = false;
-    row.querySelector('.pricing-pending').hidden = true;
-  }
+  renderPrice(row.querySelector('.pricing-price'), data.retailCnyBySku[sku.sku]);
   card.querySelector('.pricing-skus').append(row);
   return card;
 }
@@ -87,15 +80,16 @@ function render() {
   let total = 0;
   for (const [key, brand] of brands) {
     if (selectedBrand !== 'all' && selectedBrand !== key) continue;
+    const logo = `./logos/${brand.logo}`;
     const cards = data.products.filter(product => product.brand === key).flatMap(product => product.skus
-      .filter(sku => !stockToggle.checked || isAvailable(sku)).map(sku => renderCard(product, sku)));
+      .filter(sku => !stockToggle.checked || isAvailable(sku)).map(sku => renderCard(product, sku, logo)));
     if (!cards.length) continue;
     const group = document.querySelector('#pricing-group').content.firstElementChild.cloneNode(true);
     const title = group.querySelector('h2');
     title.id = `stock-${key}`;
     title.textContent = brand.name;
     group.setAttribute('aria-labelledby', title.id);
-    group.querySelector('img').src = `./logos/${brand.logo}`;
+    group.querySelector('img').src = logo;
     group.dataset.brand = key;
     group.querySelector('.pricing-cards').append(...cards);
     total += cards.length;
@@ -128,6 +122,7 @@ async function loadPricing() {
     document.querySelector('#stock-date').textContent = `Supplier stock checked ${dateTime.format(new Date(data.stockCheckedAt))} UTC`;
     showExchange();
     render();
+    document.querySelector('.pricing-currency-panel').hidden = false;
     document.querySelector('.pricing-toolbar').hidden = false;
     refreshExchange();
   } catch {
@@ -135,6 +130,13 @@ async function loadPricing() {
   }
 }
 
+for (const currencyButton of currencyButtons) {
+  currencyButton.addEventListener('click', () => {
+    selectedCurrency = currencyButton.dataset.currency;
+    for (const button of currencyButtons) button.setAttribute('aria-pressed', String(button === currencyButton));
+    render();
+  });
+}
 for (const filter of filters) {
   filter.addEventListener('click', () => {
     selectedBrand = filter.dataset.brand;
