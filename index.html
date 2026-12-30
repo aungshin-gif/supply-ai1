@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-27">
-  <script defer src="./interaction.js?v=20261230-24"></script>
-  <script defer src="./app.js?v=20261230-25"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-28">
+  <script defer src="./interaction.js?v=20261230-28"></script>
+  <script defer src="./app.js?v=20261230-28"></script>
 </head>
 <body>
   <header class="site-header">
@@ -29,34 +29,32 @@
         <div class="hero-copy">
           <h1 class="hero-title" id="home-title" tabindex="-1">Redemption site</h1>
           <p class="intro-copy">Check your activation code and track your redemption status.</p>
-          <div class="hero-actions">
-            <a class="primary" href="#redeem">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+          <div class="hero-actions key-actions">
+            <a class="primary" href="#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
             <a class="secondary" href="./pricing.html">Stocks &amp; pricing <span class="keycap" aria-hidden="true">↗</span></a>
+            <a class="secondary" href="./guide.html">Guide <span class="keycap" aria-hidden="true">▤</span></a>
           </div>
         </div>
         <aside class="hero-products" aria-labelledby="home-products-title">
           <div class="brutal-panel">
             <h2 id="home-products-title">Activation products</h2>
             <ul>
-              <li><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="100" height="28" alt="ChatGPT"></li>
-              <li><img class="hero-logo" src="./logos/grok.svg" width="24" height="24" alt=""><span>Grok</span></li>
-              <li><img class="hero-logo" src="./logos/gemini.png" width="24" height="24" alt=""><span>Gemini</span></li>
+              <li><a href="./guide.html#chatgpt"><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="100" height="28" alt="ChatGPT"></a></li>
+              <li><a href="./guide.html#grok"><img class="hero-logo" src="./logos/grok.svg" width="24" height="24" alt=""><span>Grok</span></a></li>
+              <li><a href="./guide.html#gemini"><img class="hero-logo" src="./logos/gemini.png" width="24" height="24" alt=""><span>Gemini</span></a></li>
             </ul>
           </div>
         </aside>
       </section>
 
       <div class="site-info">
-        <section id="about" class="overview-stage" aria-labelledby="about-title">
-          <div class="overview-panel brutal-panel">
-            <h2 id="about-title">How it works</h2>
-            <ol class="overview" role="list">
-              <li><div><strong>Choose a product</strong><p>Select the product that matches your code.</p></div></li>
-              <li><div><strong>Check your code</strong><p>Verify your code and see which plan it belongs to.</p></div></li>
-              <li><div><strong>Track the result</strong><p>Enter the same code under Track status for the latest update.</p></div></li>
-            </ol>
-            <a class="primary overview-start" href="#redeem">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
-          </div>
+        <section id="about" aria-labelledby="about-title">
+          <h2 id="about-title">How it works</h2>
+          <ol class="overview" role="list">
+            <li class="brutal-panel paper-panel"><div><strong>Choose a product</strong><p>Match your code’s brand.</p></div></li>
+            <li class="brutal-panel paper-panel"><div><strong>Check your code</strong><p>Review the supplier plan.</p></div></li>
+            <li class="brutal-panel paper-panel"><div><strong>Track the result</strong><p>Enter the same code again.</p></div></li>
+          </ol>
         </section>
         <div class="info-columns">
           <section id="faq" aria-labelledby="faq-title">
@@ -77,6 +75,25 @@
         <nav aria-label="Site information"><a href="#about">About</a><a href="#faq">FAQ</a><a href="#policy">Redemption policy</a></nav>
       </footer>
     </div>
+
+    <section class="workspace" id="warning" aria-labelledby="warning-title" hidden>
+      <div class="notice-sheet brutal-panel paper-panel">
+        <h1 id="warning-title" tabindex="-1">Before you redeem</h1>
+        <p class="intro-copy">Verify your activation code and track its supplier status.</p>
+        <dl class="warning-list">
+          <div><dt>Match the code to the product</dt><dd>Choose ChatGPT, Grok, or Gemini according to the code you received.</dd></div>
+          <div><dt>Check your plan requirements</dt><dd>Account, subscription, and region requirements can vary by plan. Review them before activation.</dd></div>
+          <div><dt>Keep account credentials private</dt><dd>Enter your activation code only. Keep passwords, account sessions, and payment details private.</dd></div>
+        </dl>
+        <form class="warning-actions key-actions" id="warning-form">
+          <label class="acknowledgment"><input id="warning-ack" type="checkbox" required> I have read and understood the warnings.</label>
+          <div class="actions">
+            <button class="primary" type="submit" id="warning-continue" disabled>Continue to redemption <span class="keycap" aria-hidden="true">→</span></button>
+            <a class="secondary" href="./guide.html">Read the guide <span class="keycap" aria-hidden="true">▤</span></a>
+          </div>
+        </form>
+      </div>
+    </section>
 
     <div class="workspace" id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">

@@ -15,6 +15,8 @@ const followup = find('#followup');
 const referenceValue = find('#reference-value');
 const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
+const warningAck = find('#warning-ack');
+const warningContinue = find('#warning-continue');
 const apiConfig = find('meta[name="api-origin"]');
 const configuredOrigin = !apiConfig.dataset.siteOrigin || apiConfig.dataset.siteOrigin === location.origin
   ? apiConfig.content.trim() : '';
@@ -40,6 +42,7 @@ const productRequirements = new Map([
 ]);
 
 let view = '';
+let warningAccepted = false;
 let code = '';
 let generation = 0;
 let pollTimer;
@@ -243,17 +246,30 @@ function resetFlow(keepCode = false) {
 
 function showView() {
   const hash = location.hash;
-  const nextView = hash === '#status' ? 'status' : hash === '#redeem' ? 'redeem' : 'home';
+  let nextView = 'home';
+  if (hash === '#status') nextView = 'status';
+  if (hash === '#warning') nextView = 'warning';
+  if (hash === '#redeem') {
+    nextView = warningAccepted ? 'redeem' : 'warning';
+    if (!warningAccepted) history.replaceState(history.state, '', '#warning');
+  }
   const landingAnchor = ['#about', '#faq', '#policy'].includes(hash) ? hash : '';
   if (nextView === view) return;
   const previous = view;
   view = nextView;
   const isHome = view === 'home';
+  const isWarning = view === 'warning';
+  const statusView = view === 'status';
   find('#landing').hidden = !isHome;
-  find('#workspace').hidden = isHome;
+  find('#warning').hidden = !isWarning;
+  find('#workspace').hidden = isHome || isWarning;
+  if (isWarning) {
+    warningAccepted = false;
+    warningAck.checked = false;
+    warningContinue.disabled = true;
+  }
   if (isHome) find('#home-link').setAttribute('aria-current', 'page');
   else find('#home-link').removeAttribute('aria-current');
-  const statusView = view === 'status';
   if (statusView) find('#status-link').setAttribute('aria-current', 'page');
   else find('#status-link').removeAttribute('aria-current');
   find('#page-title').textContent = statusView ? 'Track your redemption' : 'Redeem your code';
@@ -263,11 +279,12 @@ function showView() {
   submit.textContent = statusView ? 'Check status' : 'Check code';
   resetFlow(Boolean(previous));
   showAvailability();
-  if (!isHome) loadProducts();
+  if (view === 'redeem' || statusView) loadProducts();
   if (landingAnchor) {
     requestAnimationFrame(() => find(landingAnchor).scrollIntoView());
   } else if (previous) {
-    find(isHome ? '#home-title' : '#page-title').focus({ preventScroll: true });
+    const title = isHome ? '#home-title' : isWarning ? '#warning-title' : '#page-title';
+    find(title).focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 }
@@ -459,6 +476,13 @@ refresh.addEventListener('click', () => run('status'));
 startOver.addEventListener('click', () => {
   resetFlow();
   input.focus();
+});
+warningAck.addEventListener('change', () => { warningContinue.disabled = !warningAck.checked; });
+find('#warning-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (view !== 'warning' || !warningAck.checked) return;
+  warningAccepted = true;
+  location.hash = '#redeem';
 });
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
