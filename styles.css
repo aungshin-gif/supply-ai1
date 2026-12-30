@@ -323,6 +323,8 @@ input::placeholder { color: var(--muted); }
   border: 1px solid var(--print-ink); border-radius: var(--print-radius); background: var(--canvas-blue); font-size: .86rem;
 }
 .demo-notice code { font-weight: 700; white-space: nowrap; }
+.demo-examples { display: flex; flex-wrap: wrap; gap: .55rem; }
+.demo-examples .secondary { flex-wrap: wrap; gap: .18rem .4rem; padding-inline: .6rem; font-size: .84rem; }
 .demo-session {
   margin-bottom: 1rem; padding: .78rem; border: 2px solid var(--print-ink);
   border-radius: var(--print-radius); background: var(--white); box-shadow: 3px 3px 0 var(--print-ink);

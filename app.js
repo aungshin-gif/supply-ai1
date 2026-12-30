@@ -20,7 +20,9 @@ const warningContinue = find('#warning-continue');
 const demoSession = find('#demo-session');
 const pasteSample = find('#paste-sample');
 const sessionStatus = find('#demo-session-status');
-const demoMode = new URLSearchParams(location.search).get('demo') === '1';
+const demoSetting = new URLSearchParams(location.search).get('demo');
+const backendDemo = demoSetting === 'backend' && !location.hostname.endsWith('.github.io');
+const demoMode = demoSetting === '1' || backendDemo;
 const apiConfig = find('meta[name="api-origin"]');
 const configuredOrigin = !apiConfig.dataset.siteOrigin || apiConfig.dataset.siteOrigin === location.origin
   ? apiConfig.content.trim() : '';
@@ -44,7 +46,10 @@ const demoCodes = new Map([
   ['DEMO-REJECT', { productId: 'grok-plus', outcome: 'rejected' }],
 ]);
 const demoRuns = new Map();
-const sampleSession = JSON.stringify({ mode: 'demo', account: 'sample-account' }, null, 2);
+const sampleId = 'demo-session-v1';
+const sampleAccount = { mode: 'demo', account: 'sample-account' };
+const sampleSession = JSON.stringify(sampleAccount, null, 2);
+let demoRunCount = 0;
 
 const productRequirements = new Map([
   ['chatgpt-plus', 'Use the code issued for ChatGPT Plus on an eligible personal ChatGPT account.'],
@@ -82,7 +87,7 @@ function demoResponse(action, body) {
 
   const product = listedProducts.find(({ id }) => id === fixture.productId);
   if (action === 'redeem' && !demoRuns.has(body.code)) {
-    demoRuns.set(body.code, { reference: `DEMO-${crypto.randomUUID()}`, completeAt: Date.now() + 2000 });
+    demoRuns.set(body.code, { reference: `DEMO-${++demoRunCount}`, completeAt: Date.now() + 2000 });
   }
   const run = demoRuns.get(body.code);
   if (!run) return { status: 'available', package: product };
@@ -93,9 +98,7 @@ function demoResponse(action, body) {
   };
 }
 
-async function requestData(action, { body, signal }) {
-  if (demoMode) return demoResponse(action, body);
-
+async function requestJson(url, { body, signal }) {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (signal?.aborted) cancel();
@@ -109,13 +112,18 @@ async function requestData(action, { body, signal }) {
     options.cache = 'no-store';
   }
   try {
-    const response = await fetch(new URL(`/api/v1/${action}`, origin), options);
+    const response = await fetch(url, options);
     if (!response.ok) throw new Error('Request failed');
     return await response.json();
   } finally {
     clearTimeout(timeout);
     signal?.removeEventListener('abort', cancel);
   }
+}
+
+async function requestData(action, options) {
+  if (demoMode) return demoResponse(action, options.body);
+  return requestJson(new URL(`/api/v1/${action}`, origin), options);
 }
 
 function pickProduct(id) {
@@ -211,7 +219,8 @@ function setStep(step) {
 
 function setBusy(value) {
   busy = value;
-  for (const control of [submit, refresh, changeProduct]) control.disabled = value;
+  for (const control of [submit, refresh, changeProduct, pasteSample]) control.disabled = value;
+  for (const button of document.querySelectorAll('[data-demo-code]')) button.disabled = value || !serviceAvailable;
   redeem.disabled = value || !demoMode || demoSession.value !== sampleSession;
   for (const control of find('#products').children) control.disabled = value || !serviceAvailable;
   input.readOnly = value;
@@ -297,6 +306,7 @@ function showView() {
   const isHome = view === 'home';
   const isWarning = view === 'warning';
   const statusView = view === 'status';
+  find('#demo-examples').hidden = view !== 'redeem';
   find('#landing').hidden = !isHome;
   find('#warning').hidden = !isWarning;
   find('#workspace').hidden = isHome || isWarning;
@@ -504,11 +514,30 @@ copyReference.addEventListener('click', async () => {
     copyNotice.textContent = 'Reference selected. Copy it using your device.';
   }
 });
-pasteSample.addEventListener('click', () => {
-  if (!demoMode || confirmation.hidden) return;
-  demoSession.value = sampleSession;
-  sessionStatus.textContent = 'Sample session confirmed.';
-  redeem.disabled = false;
+pasteSample.addEventListener('click', async () => {
+  if (!demoMode || busy || confirmation.hidden) return;
+  const current = generation;
+  request = new AbortController();
+  setBusy(true);
+  sessionStatus.textContent = backendDemo ? 'Loading sample…' : '';
+  try {
+    const sample = backendDemo
+      ? await requestJson(new URL('./api/v1/demo/sample', location.href), { body: { sampleId }, signal: request.signal })
+      : sampleAccount;
+    if (current !== generation) return;
+    if (sample?.mode !== sampleAccount.mode || sample?.account !== sampleAccount.account) throw new Error('Invalid demo sample');
+    demoSession.value = sampleSession;
+    sessionStatus.textContent = backendDemo ? 'Backend sample confirmed.' : 'Sample session confirmed.';
+  } catch {
+    if (current !== generation) return;
+    demoSession.value = '';
+    sessionStatus.textContent = 'Could not load the sample. Try again.';
+  } finally {
+    if (current === generation) {
+      request = undefined;
+      setBusy(false);
+    }
+  }
 });
 redeem.addEventListener('click', () => run('redeem'));
 refresh.addEventListener('click', () => run('status'));
@@ -516,6 +545,16 @@ startOver.addEventListener('click', () => {
   resetFlow();
   input.focus();
 });
+for (const button of document.querySelectorAll('[data-demo-code]')) {
+  button.addEventListener('click', () => {
+    if (!demoMode || view !== 'redeem' || busy || !serviceAvailable) return;
+    const key = button.dataset.demoCode;
+    demoRuns.delete(key);
+    pickProduct(demoCodes.get(key).productId);
+    input.value = key;
+    form.requestSubmit();
+  });
+}
 warningAck.addEventListener('change', () => { warningContinue.disabled = !warningAck.checked; });
 find('#warning-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -526,6 +565,9 @@ find('#warning-form').addEventListener('submit', (event) => {
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
 for (const element of document.querySelectorAll('[data-demo-only]')) element.hidden = !demoMode;
-if (demoMode) find('#warning-description').textContent = 'Demo mode uses sample codes and simulates the redemption result.';
+if (demoMode) {
+  find('#warning-description').textContent = 'Demo mode uses sample codes and simulates the redemption result.';
+  if (!location.hash || location.hash === '#home') history.replaceState(history.state, '', '#warning');
+}
 renderProducts();
 showView();

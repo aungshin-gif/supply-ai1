@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-33">
+  <link rel="stylesheet" href="./styles.css?v=20261230-34">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-33"></script>
+  <script defer src="./app.js?v=20261230-34"></script>
 </head>
 <body>
   <header class="site-header">
@@ -108,8 +108,10 @@
       <section class="panel paper-panel" aria-label="Redemption">
         <aside class="demo-notice" data-demo-only hidden aria-label="Sample codes">
           <strong>Demo mode</strong>
-          <span>ChatGPT <code>DEMO-1234</code></span>
-          <span>Grok <code>DEMO-REJECT</code></span>
+          <div class="demo-examples" id="demo-examples" hidden>
+            <button class="secondary" type="button" data-demo-code="DEMO-1234" disabled>Try success · ChatGPT <code>DEMO-1234</code></button>
+            <button class="secondary" type="button" data-demo-code="DEMO-REJECT" disabled>Try rejection · Grok <code>DEMO-REJECT</code></button>
+          </div>
         </aside>
         <ol class="steps" id="steps" aria-label="Redemption steps">
           <li aria-current="step"><span>1</span> Product</li>
