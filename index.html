@@ -9,7 +9,7 @@
   <title>Gamepay VOL2 Redemption Site</title>
   <link rel="stylesheet" href="./styles.css?v=20261230-36">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-36"></script>
+  <script defer src="./app.js?v=20261230-37"></script>
 </head>
 <body id="home">
   <header class="site-header">
@@ -212,7 +212,7 @@
             <button id="submit" class="primary" type="submit">Check code</button>
           </form>
           <aside id="requirements" class="requirements" aria-labelledby="requirements-title" hidden>
-            <h3 id="requirements-title">Requirements</h3>
+            <h3 id="requirements-title">Account requirements</h3>
             <p class="requirements-copy" id="requirements-copy"></p>
             <p class="requirements-note" id="requirements-note"></p>
           </aside>
@@ -229,16 +229,20 @@
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div id="confirmed-duration"><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
+          <section class="verification-box" aria-labelledby="account-title">
+            <h3 id="account-title">Account requirements</h3>
+            <p id="account-review"></p>
+          </section>
           <section class="demo-session" data-demo-only hidden aria-labelledby="demo-session-label">
-            <label id="demo-session-label" for="demo-session">Demo session file</label>
+            <label id="demo-session-label" for="demo-session">Demo account preview</label>
             <p class="field-hint" id="demo-session-hint">Use the built-in sample to continue the simulation.</p>
             <textarea id="demo-session" rows="4" placeholder="Sample appears here" aria-describedby="demo-session-hint" readonly></textarea>
             <div class="demo-session-actions">
-              <button class="secondary" id="paste-sample" type="button">Paste sample</button>
+              <button class="secondary" id="paste-sample" type="button">Load sample</button>
               <p id="demo-session-status" role="status"></p>
             </div>
           </section>
-          <p class="field-hint verification-note" id="verification-only-note" hidden>Code availability was verified. Track status to see the latest supplier result.</p>
+          <p class="field-hint verification-note" id="verification-only-note" hidden>Only the code was checked. Account eligibility is unverified. No account details are needed here. Track status for updates.</p>
           <div class="actions">
             <button type="button" class="secondary" id="back">Edit code</button>
             <button type="button" class="primary" id="redeem" hidden disabled>Confirm redemption</button>
