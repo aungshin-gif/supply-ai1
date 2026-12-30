@@ -31,6 +31,26 @@ document.addEventListener('click', (event) => {
   window.navigation.back();
 });
 
+const copyChatGPTHomepage = document.querySelector('#copy-chatgpt-homepage');
+if (copyChatGPTHomepage) {
+  const homepage = document.querySelector('#chatgpt-homepage');
+  const status = document.querySelector('#chatgpt-copy-status');
+  copyChatGPTHomepage.hidden = false;
+  copyChatGPTHomepage.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(homepage.textContent);
+      status.textContent = 'ChatGPT link copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(homepage);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Link selected. Use Copy on your device.';
+    }
+  });
+}
+
 window.addEventListener('pageshow', (event) => {
   if (event.persisted && motion.matches) document.querySelector('main')?.animate([{ opacity: .55 }, { opacity: 1 }], 220);
 });
