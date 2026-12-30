@@ -71,6 +71,75 @@ let loadingCatalog = false;
 let serviceAvailable = false;
 let catalogFailed = false;
 let verificationOnly = false;
+let mockMode = false;
+let credentialKind = '';
+let credential = null;
+let submitted = false;
+const localPage = ['127.0.0.1', 'localhost'].includes(location.hostname) && origin === location.origin;
+const accountEntry = find('#account-entry');
+const credentialMethods = find('#credential-methods');
+const credentialInput = find('#credential-input');
+const credentialStatus = find('#credential-status');
+const loadMockSample = find('#load-mock-sample');
+const credentialCopy = new Map([
+  ['session', ['ChatGPT session JSON', 'The full JSON from chatgpt.com/api/auth/session.']],
+  ['account_id', ['ChatGPT account ID', 'The 36-character account.id from your ChatGPT session.']],
+  ['grok_sso', ['Grok SSO', 'The sso cookie value from grok.com. It starts with eyJ.']],
+  ['google_session', ['Google session', 'The exported Google session for the one account you want to use.']],
+]);
+
+function clearCredential() {
+  credential = null;
+  credentialInput.value = '';
+  credentialStatus.textContent = '';
+}
+
+function selectCredential(kind) {
+  clearCredential();
+  credentialKind = kind;
+  const [label, hint] = credentialCopy.get(kind);
+  find('#credential-label').textContent = label;
+  find('#credential-hint').textContent = `${hint} This local test accepts the sample only.`;
+  credentialInput.rows = kind === 'account_id' || kind === 'grok_sso' ? 2 : 6;
+  credentialInput.readOnly = true;
+  setBusy(busy);
+}
+
+function showCredentialFields(kinds) {
+  credentialMethods.querySelectorAll('label').forEach(label => label.remove());
+  credentialMethods.hidden = kinds.length < 2;
+  if (kinds.length > 1) {
+    for (const kind of kinds) {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'credential-kind';
+      radio.value = kind;
+      radio.checked = kind === kinds[0];
+      label.append(radio, credentialCopy.get(kind)[0].replace('ChatGPT ', ''));
+      credentialMethods.append(label);
+    }
+  }
+  accountEntry.hidden = false;
+  selectCredential(kinds[0]);
+}
+
+function showMockExamples(examples) {
+  find('#mock-notice').hidden = false;
+  find('#mock-examples').replaceChildren(...examples.map(example => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = example.label;
+    button.addEventListener('click', () => {
+      if (busy) return;
+      pickProduct(example.productId);
+      input.value = example.code;
+      form.requestSubmit();
+    });
+    return button;
+  }));
+}
 
 function formatDuration(months) {
   return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
@@ -158,11 +227,11 @@ function renderProducts() {
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const name = document.createElement('strong');
-    name.textContent = verificationOnly ? product.category : product.name;
+    name.textContent = verificationOnly || mockMode ? product.category : product.name;
     const duration = document.createElement('span');
     duration.textContent = formatDuration(product.durationMonths);
     meta.append(name);
-    if (!verificationOnly) meta.append(duration);
+    if (!verificationOnly && !mockMode) meta.append(duration);
     button.append(meta);
     button.addEventListener('click', () => pickProduct(product.id));
     return button;
@@ -185,15 +254,19 @@ async function loadProducts() {
   showAvailability();
   try {
     const body = await requestData('products', {});
-    if (body.mode !== (demoMode ? 'demo' : 'live')) throw new Error('Unexpected catalog mode');
+    const mock = !demoMode && localPage && body.mode === 'mock' && body.redemptionEnabled === true && Array.isArray(body.examples);
+    if (!mock && body.mode !== (demoMode ? 'demo' : 'live')) throw new Error('Unexpected catalog mode');
     if (!Array.isArray(body.products) || body.products.length === 0
         || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
       throw new Error('Invalid catalog');
     }
     products = body.products;
     verificationOnly = body.verificationOnly === true;
+    mockMode = mock;
+    if (mock) showMockExamples(body.examples);
+    else find('#mock-notice').hidden = true;
     input.autocapitalize = verificationOnly ? 'off' : 'characters';
-    redeem.hidden = !demoMode;
+    redeem.hidden = !demoMode && !mockMode;
     find('#verification-only-note').hidden = !verificationOnly;
     find('#track-verified-code').hidden = !verificationOnly;
     find('#confirm-title').textContent = verificationOnly ? 'Review your code' : 'Review your redemption';
@@ -222,7 +295,10 @@ function setBusy(value) {
   busy = value;
   for (const control of [submit, refresh, changeProduct, pasteSample]) control.disabled = value;
   for (const button of document.querySelectorAll('[data-demo-code]')) button.disabled = value || !serviceAvailable;
-  redeem.disabled = value || !demoMode || demoSession.value !== sampleSession;
+  redeem.disabled = value || (mockMode ? credential === null : !demoMode || demoSession.value !== sampleSession);
+  loadMockSample.disabled = value;
+  credentialMethods.disabled = value;
+  for (const button of find('#mock-examples').children) button.disabled = value;
   for (const control of find('#products').children) control.disabled = value || !serviceAvailable;
   input.readOnly = value;
 }
@@ -264,7 +340,7 @@ function updateRequirements(product) {
     ? 'Use the same code you entered to start redemption.'
     : 'Enter the code for the product you selected.';
   find('#requirements-copy').textContent = visible
-    ? `Have a redemption code for ${verificationOnly ? product.category : product.name} ready.` : '';
+    ? `Have a redemption code for ${verificationOnly || mockMode ? product.category : product.name} ready.` : '';
   find('#requirements-note').textContent = visible ? accountGuidance(product) : '';
 }
 
@@ -277,7 +353,7 @@ function resetFlow(keepCode = false) {
   input.removeAttribute('aria-invalid');
   const product = products.find(item => item.id === selectedProduct);
   productSelection.hidden = view !== 'redeem' || !product;
-  find('#selected-product').textContent = (verificationOnly ? product?.category : product?.name) ?? '';
+  find('#selected-product').textContent = (verificationOnly || mockMode ? product?.category : product?.name) ?? '';
   updateRequirements(product);
   form.hidden = !serviceAvailable;
   showCodeEntry((view === 'status' && serviceAvailable) || (view === 'redeem' && Boolean(product)));
@@ -285,6 +361,10 @@ function resetFlow(keepCode = false) {
   confirmation.hidden = true;
   demoSession.value = '';
   sessionStatus.textContent = '';
+  clearCredential();
+  accountEntry.hidden = true;
+  submitted = false;
+  find('#mock-examples').hidden = view !== 'redeem';
   clearResult();
   setStep(product ? 2 : 1);
   setBusy(false);
@@ -369,6 +449,7 @@ function packageSummary(info) {
 
 function showCodeIssue(heading, detail) {
   confirmation.hidden = true;
+  clearCredential();
   showCodeEntry(true);
   setStep(2);
   showResult(heading, detail, 'notice');
@@ -387,14 +468,27 @@ function renderResponse(data, action) {
     showCodeIssue('This code belongs to a different product', 'Choose the matching product and check the code again.');
     return;
   }
+  if (mockMode && action === 'redeem' && ['credential_invalid', 'account_rejected', 'try_later'].includes(data.status)) {
+    submitted = false;
+    confirmation.hidden = false;
+    setStep(3);
+    if (data.status === 'try_later') showResult('Redemption was not started', 'Wait a moment, then confirm again.', 'notice');
+    else showResult('Account details were not accepted', 'Your code was not used. Check the account details and try again.', 'notice');
+    return;
+  }
   if (data.status === 'supplier_unavailable') throw new Error('Supplier unavailable');
   if (data.status === 'unavailable') {
     showCodeIssue('Code unavailable', 'The supplier could not confirm that this code is available.');
     return;
   }
-  if (verificationOnly ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
+  if (verificationOnly || mockMode ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
 
   if (data.status === 'available' && action === 'check') {
+    if (mockMode) {
+      const kinds = data.credentialKinds;
+      if (!Array.isArray(kinds) || !kinds.length || !kinds.every(kind => credentialCopy.has(kind))) throw new Error('Invalid requirements');
+      showCredentialFields(kinds);
+    }
     find('#package-name').textContent = data.package.name;
     const icon = find('#package-logo');
     const category = products.find(p => p.id === selectedProduct)?.category;
@@ -413,6 +507,11 @@ function renderResponse(data, action) {
     find('#confirm-title').focus();
     return;
   }
+  if (mockMode && data.status === 'available' && action === 'status' && submitted) {
+    showResult('Redemption status is uncertain', 'Do not submit again. Refresh status or contact support.', 'notice');
+    showActions({ canRefresh: true, canRestart: true });
+    return;
+  }
   if (data.status === 'available' && action === 'status') {
     showResult('Not redeemed yet', packageSummary(data.package));
     showActions({ canRestart: codeEntry.hidden });
@@ -422,7 +521,16 @@ function renderResponse(data, action) {
     showCodeIssue('Supplier action required', 'Contact support for help with this redemption.');
     return;
   }
-  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || (!verificationOnly && typeof data.reference !== 'string')) {
+  if (mockMode) clearCredential();
+  if (mockMode && data.status === 'uncertain') {
+    confirmation.hidden = true;
+    showCodeEntry(false);
+    setStep(4);
+    showResult('Redemption status is uncertain', 'Do not submit again. Refresh status or contact support with this reference.', 'notice', data.reference);
+    showActions({ canRefresh: true, canRestart: true });
+    return;
+  }
+  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || (!verificationOnly && !mockMode && typeof data.reference !== 'string')) {
     throw new Error('Unexpected status');
   }
 
@@ -433,19 +541,25 @@ function renderResponse(data, action) {
     showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
     showActions({ canRestart: true });
   } else if (data.status === 'rejected') {
-    showResult('Redemption rejected', demoMode ? 'This sample code simulates a rejected redemption.'
+    showResult('Redemption rejected', demoMode || mockMode ? 'This sample code simulates a rejected redemption.'
       : 'The provider declined this redemption. Check the details before trying again.', 'rejected', data.reference);
     showActions({ canRestart: true });
   } else {
     showResult('Processing', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
-    if (!verificationOnly) pollTimer = setTimeout(() => run('status'), 1200);
+    if (!verificationOnly) pollTimer = setTimeout(() => run('status'), mockMode ? 3000 : 1200);
   }
 }
 
 async function run(action) {
   if (!serviceAvailable || busy || !code) return;
-  if (action === 'redeem' && (!demoMode || confirmation.hidden || demoSession.value !== sampleSession)) return;
+  if (action === 'redeem' && (confirmation.hidden || (mockMode ? credential === null : !demoMode || demoSession.value !== sampleSession))) return;
+  const body = action === 'status' ? { code } : { code, productId: selectedProduct };
+  if (mockMode && action === 'redeem') {
+    Object.assign(body, { credentialKind, credential });
+    clearCredential();
+    submitted = true;
+  }
   clearTimeout(pollTimer);
   const current = generation;
   request = new AbortController();
@@ -461,7 +575,7 @@ async function run(action) {
   }
   try {
     const data = await requestData(action, {
-      body: action === 'status' ? { code } : { code, productId: selectedProduct },
+      body,
       signal: request.signal,
     });
     if (current !== generation) return;
@@ -476,7 +590,8 @@ async function run(action) {
     if (action === 'redeem' || (action === 'status' && codeEntry.hidden)) {
       confirmation.hidden = true;
       setStep(4);
-      showResult('Redemption status is unavailable', 'Refresh status to see whether the request went through.', 'notice');
+      if (mockMode) showResult('Redemption status is uncertain', 'Do not submit again. Refresh status to see whether the request went through.', 'notice');
+      else showResult('Redemption status is unavailable', 'Refresh status to see whether the request went through.', 'notice');
       showActions({ canRefresh: true, canRestart: true });
     } else {
       showResult('Could not check the code', 'Wait a moment and try again.', 'notice');
@@ -495,7 +610,7 @@ form.addEventListener('submit', async (event) => {
 
   const entered = input.value.trim();
   const example = entered.toUpperCase();
-  if (!demoMode && demoCodes.has(example)) {
+  if (!demoMode && !mockMode && demoCodes.has(example)) {
     const url = new URL(location.href);
     url.searchParams.set('demo', '1');
     history.replaceState(history.state, '', url);
@@ -568,6 +683,30 @@ pasteSample.addEventListener('click', async () => {
     if (current !== generation) return;
     demoSession.value = '';
     sessionStatus.textContent = 'Could not load the sample. Try again.';
+  } finally {
+    if (current === generation) {
+      request = undefined;
+      setBusy(false);
+    }
+  }
+});
+credentialMethods.addEventListener('change', event => selectCredential(event.target.value));
+loadMockSample.addEventListener('click', async () => {
+  if (!mockMode || busy || confirmation.hidden) return;
+  const current = generation;
+  request = new AbortController();
+  setBusy(true);
+  try {
+    const sample = await requestJson(new URL('/api/v1/demo/sample', origin), { body: { credentialKind }, signal: request.signal });
+    if (current !== generation) return;
+    if (sample?.mode !== 'mock' || sample.credentialKind !== credentialKind || !sample.credential) throw new Error('Invalid sample');
+    credential = sample.credential;
+    credentialInput.value = typeof credential === 'string' ? credential : JSON.stringify(credential, null, 2);
+    credentialStatus.textContent = 'Sample loaded.';
+  } catch {
+    if (current !== generation) return;
+    clearCredential();
+    credentialStatus.textContent = 'Could not load the sample. Try again.';
   } finally {
     if (current === generation) {
       request = undefined;
