@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="See what you need to redeem ChatGPT, Grok and Gemini codes on Gamepay VOL2.">
   <title>Product guides | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261231-4">
-  <script defer src="./interaction.js?v=20261231-4"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261231-5">
+  <script defer src="./interaction.js?v=20261231-5"></script>
 </head>
 <body>
   <header class="site-header">
@@ -32,23 +32,53 @@
     </nav>
     <section id="chatgpt" class="guide-sheet brutal-panel paper-panel" aria-labelledby="chatgpt-title">
       <h2 id="chatgpt-title">ChatGPT</h2>
-      <p>You need your ChatGPT activation code and either your <strong>session JSON</strong> or your <strong>account ID</strong>. After you check your code, the page shows which one it uses.</p>
+      <p>Have your ChatGPT activation code ready. Some plans need a personal Free account or a specific region, so check your plan in ChatGPT <strong>Settings</strong> first.</p>
       <ol class="guide-steps">
         <li>
-          <strong>Review your ChatGPT plan</strong>
-          <p>In ChatGPT, open <strong>Settings</strong> and check your current subscription plan. Some plans need a personal Free account or a specific region, so check your order first.</p>
-          <div class="guide-homepage key-actions">
-            <code id="chatgpt-homepage">https://chatgpt.com/</code>
-            <button class="secondary" id="copy-chatgpt-homepage" type="button" aria-describedby="chatgpt-homepage" hidden>Copy link</button>
-            <p class="copy-status" id="chatgpt-copy-status" role="status"></p>
+          <strong>Sign in to ChatGPT</strong>
+          <p>Use the account that will receive the plan.</p>
+          <div class="guide-link">
+            <code id="chatgpt-home-link">https://chatgpt.com/</code>
+            <div class="guide-link-actions key-actions">
+              <button class="secondary" type="button" data-copy="chatgpt-home-link" aria-describedby="chatgpt-home-link" hidden>Copy link</button>
+              <a class="secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="chatgpt-home-link">Open ↗</a>
+            </div>
+            <p class="copy-status" role="status"></p>
           </div>
         </li>
-        <li><strong>Check your activation code</strong><p>Start redemption, read the warning, choose ChatGPT and enter your code. Make sure the plan shown matches your order.</p></li>
-        <li><strong>Open your session page</strong><p>Sign in at chatgpt.com with the account that will receive the plan. In the same browser, open <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">chatgpt.com/api/auth/session</a>.</p></li>
-        <li><strong>If the page asks for session JSON</strong><p>Copy all of the text on the session page and paste it into the box. Check that the account email shown below the box is yours.</p></li>
-        <li><strong>If the page offers account ID</strong><p>Find the <strong>account</strong> section in that text and copy only the 36-character value of its <strong>id</strong>, without the quotes. The <strong>user</strong> id that starts with <code>user-</code> will not work. The account ID shares less than the full session. This method does not check your current plan and replaces it.</p></li>
-        <li><strong>Give permission and confirm</strong><p>Tick the permission box and select Confirm redemption once. Stay signed in to ChatGPT until it finishes.</p></li>
-        <li><strong>After it finishes</strong><p>If you used session JSON, sign out of all sessions in ChatGPT settings. You can look up the result anytime under <a href="./#status">Track status</a>.</p></li>
+        <li>
+          <strong>Open your session page</strong>
+          <p>Open this link in the <strong>same browser</strong>. You will see a page full of text. If it only shows <code>{}</code>, sign in again.</p>
+          <div class="guide-link">
+            <code id="chatgpt-session-link">https://chatgpt.com/api/auth/session</code>
+            <div class="guide-link-actions key-actions">
+              <button class="secondary" type="button" data-copy="chatgpt-session-link" aria-describedby="chatgpt-session-link" hidden>Copy link</button>
+              <a class="secondary" href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer" aria-describedby="chatgpt-session-link">Open ↗</a>
+            </div>
+            <p class="copy-status" role="status"></p>
+          </div>
+        </li>
+        <li><strong>Check your activation code</strong><p>Come back here, select <strong>Start redemption</strong>, choose ChatGPT and enter your code.</p></li>
+        <li>
+          <strong>Paste what the page asks for</strong>
+          <p>The redemption page shows which one your code uses.</p>
+          <div class="guide-options">
+            <div class="guide-option">
+              <h3>Session JSON</h3>
+              <p>Copy <strong>all</strong> the text from the session page and paste it. Check that your email appears below the box.</p>
+            </div>
+            <div class="guide-option">
+              <h3>Account ID</h3>
+              <p>Find <code>"account"</code> and copy only the highlighted <code>id</code>, without quotes.</p>
+              <pre class="guide-sample"><code>"account": {
+  "id": "<mark>123e4567-e89b-42d3-a456-426614174000</mark>"
+}</code></pre>
+              <p class="guide-note">Example only. An ID starting with <code>user-</code> will not work. This method replaces your current plan without checking it.</p>
+            </div>
+          </div>
+        </li>
+        <li><strong>Confirm</strong><p>Tick the permission box and select <strong>Confirm redemption</strong> once. Stay signed in until it finishes.</p></li>
+        <li><strong>When it is done</strong><p>If you used Session JSON, sign out of all sessions in ChatGPT settings. See the result anytime in <a href="./#status">Track status</a>.</p></li>
       </ol>
       <p class="account-alert">Session JSON gives access to your ChatGPT account. Paste it only on the redemption page, and never share your password.</p>
       <div class="actions key-actions">
