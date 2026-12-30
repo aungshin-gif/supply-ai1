@@ -100,3 +100,14 @@
 .pricing-stock[data-stock="in-stock"] { background: #e2f3e2; color: #2c5b3c; }
 .pricing-stock[data-stock="low-stock"] { background: #fff1d5; color: #704d1d; }
 .pricing-stock[data-stock="sold-out"] { background: #f8e6e0; color: #7d3a30; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-back, .pricing-heading, .pricing-currency-panel, .pricing-toolbar, .pricing-feedback,
+  .pricing-catalog:not(:empty) {
+    animation: page-enter 380ms cubic-bezier(.2, .7, .25, 1) backwards;
+  }
+  .pricing-heading { animation-delay: 50ms; }
+  .pricing-currency-panel { animation-delay: 95ms; }
+  .pricing-toolbar { animation-delay: 125ms; }
+  .pricing-feedback, .pricing-catalog:not(:empty) { animation-delay: 165ms; }
+}

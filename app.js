@@ -425,6 +425,42 @@ startOver.addEventListener('click', () => {
   resetFlow();
   input.focus();
 });
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const starDirections = [[-56, -33], [-33, -51], [0, -58], [35, -44], [58, -20], [48, 28], [13, 44], [-38, 33], [-62, 5]];
+let heroNavigationTimer;
+
+for (const link of document.querySelectorAll('.hero-actions a')) {
+  link.addEventListener('click', (event) => {
+    if (event.defaultPrevented || reducedMotion.matches || event.button !== 0
+        || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (heroNavigationTimer) return;
+
+    const previousUrl = location.href;
+    const bounds = link.getBoundingClientRect();
+    const burst = document.createElement('span');
+    burst.className = 'hero-sparks';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = `${event.detail ? event.clientX - bounds.left : bounds.width / 2}px`;
+    burst.style.top = `${event.detail ? event.clientY - bounds.top : bounds.height / 2}px`;
+    for (const [x, y] of starDirections) {
+      const star = document.createElement('span');
+      star.textContent = '✦';
+      star.style.setProperty('--spark-x', `${x}px`);
+      star.style.setProperty('--spark-y', `${y}px`);
+      burst.append(star);
+    }
+    link.append(burst);
+    link.classList.add('is-bursting');
+
+    heroNavigationTimer = window.setTimeout(() => {
+      heroNavigationTimer = undefined;
+      link.classList.remove('is-bursting');
+      burst.remove();
+      if (location.href === previousUrl) location.assign(link.href);
+    }, 300);
+  });
+}
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
 renderProducts();
