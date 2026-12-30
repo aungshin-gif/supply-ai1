@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-35">
+  <link rel="stylesheet" href="./styles.css?v=20261230-36">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-35"></script>
+  <script defer src="./app.js?v=20261230-36"></script>
 </head>
 <body id="home">
   <header class="site-header">
@@ -57,31 +57,35 @@
           </ol>
         </section>
         <section class="info-card" id="faq" aria-labelledby="faq-title">
-          <h2 id="faq-title">Frequently asked questions</h2>
-          <details name="faq"><summary>Do I need to sign in to Gamepay?</summary>
-            <p>No. You can check a code and track its status without a Gamepay account.</p>
-          </details>
-          <details name="faq"><summary>What should I check before buying?</summary>
-            <p>Check your current subscription, account region and the plan on the listing. Some ChatGPT offers require a personal Free account. A half-price offer also requires the matching discount on your account.</p>
-          </details>
-          <details name="faq"><summary>Which products can I check?</summary>
-            <p>You can check registered ChatGPT, Grok and Gemini codes. Choose the product on your receipt. Each code works only with its matching product.</p>
-          </details>
-          <details name="faq"><summary>Why are the Grok and Gemini guides locked?</summary>
-            <p>Only the ChatGPT guide is available so far. You can still check a Grok or Gemini code. Ask your seller about plan requirements before buying.</p>
-          </details>
-          <details name="faq"><summary>What does “Code confirmed” mean?</summary>
-            <p>The supplier confirmed that your code matches the package shown. To see whether activation has finished, enter the same code in <a href="#status">Track status</a>.</p>
-          </details>
-          <details name="faq"><summary>What if I chose the wrong product?</summary>
-            <p>Select Change product, choose the brand on your receipt and check the code again. If the package still looks wrong, contact support before continuing.</p>
-          </details>
-          <details name="faq"><summary>What if my connection drops during activation?</summary>
-            <p>Reconnect and check <a href="#status">Track status</a> before trying again. If the result stays on Processing or shows Rejected, contact support with your order reference.</p>
-          </details>
-          <details name="faq"><summary>How long is my key valid?</summary>
-            <p>Use your key within one day of purchase. Keys that expire because they went unused cannot be replaced or refunded. See the <a href="#refund">Refund Policy</a>.</p>
-          </details>
+          <h2 id="faq-title">Frequently asked <span>questions</span></h2>
+          <div class="faq-stack">
+            <details name="faq"><summary>Do I need to sign in to Gamepay?</summary>
+              <p>No. You can check a code and track its status without a Gamepay account.</p>
+            </details>
+            <details name="faq"><summary>What should I check before buying?</summary>
+              <p>Check your current subscription, account region and the plan on the listing. Some ChatGPT offers require a personal Free account. A half-price offer also requires the matching discount on your account.</p>
+            </details>
+            <details name="faq"><summary>Which products can I check?</summary>
+              <p>You can check registered ChatGPT, Grok and Gemini codes. Choose the product on your receipt. Each code works only with its matching product.</p>
+            </details>
+            <details name="faq"><summary>Why are the Grok and Gemini guides locked?</summary>
+              <p>Only the ChatGPT guide is available so far. You can still check a Grok or Gemini code. Ask your seller about plan requirements before buying.</p>
+            </details>
+          </div>
+          <div class="faq-stack">
+            <details name="faq"><summary>What does “Code confirmed” mean?</summary>
+              <p>The supplier confirmed that your code matches the package shown. To see whether activation has finished, enter the same code in <a href="#status">Track status</a>.</p>
+            </details>
+            <details name="faq"><summary>What if I chose the wrong product?</summary>
+              <p>Select Change product, choose the brand on your receipt and check the code again. If the package still looks wrong, contact support before continuing.</p>
+            </details>
+            <details name="faq"><summary>What if my connection drops during activation?</summary>
+              <p>Reconnect and check <a href="#status">Track status</a> before trying again. If the result stays on Processing or shows Rejected, contact support with your order reference.</p>
+            </details>
+            <details name="faq"><summary>How long is my key valid?</summary>
+              <p>Use your key within one day of purchase. Keys that expire because they went unused cannot be replaced or refunded. See the <a href="#refund">Refund Policy</a>.</p>
+            </details>
+          </div>
         </section>
       </div>
     </div>
@@ -178,7 +182,7 @@
 
       <section class="panel paper-panel" aria-label="Redemption">
         <aside class="demo-notice" data-demo-only hidden aria-label="Sample codes">
-          <strong>Demo mode</strong>
+          <strong>Demo mode</strong> <a href="./#warning">Exit demo</a>
           <div class="demo-examples" id="demo-examples" hidden>
             <button class="secondary" type="button" data-demo-code="DEMO-1234" disabled>Try success · ChatGPT <code>DEMO-1234</code></button>
             <button class="secondary" type="button" data-demo-code="DEMO-REJECT" disabled>Try rejection · Grok <code>DEMO-REJECT</code></button>

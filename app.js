@@ -22,7 +22,7 @@ const pasteSample = find('#paste-sample');
 const sessionStatus = find('#demo-session-status');
 const demoSetting = new URLSearchParams(location.search).get('demo');
 const backendDemo = demoSetting === 'backend' && !location.hostname.endsWith('.github.io');
-const demoMode = demoSetting === '1' || backendDemo;
+let demoMode = demoSetting === '1' || demoSetting === 'backend';
 const apiConfig = find('meta[name="api-origin"]');
 const configuredOrigin = !apiConfig.dataset.siteOrigin || apiConfig.dataset.siteOrigin === location.origin
   ? apiConfig.content.trim() : '';
@@ -487,12 +487,23 @@ async function run(action) {
   }
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!serviceAvailable || busy) return;
 
   const entered = input.value.trim();
-  const value = verificationOnly ? entered : entered.toUpperCase();
+  const example = entered.toUpperCase();
+  if (!demoMode && demoCodes.has(example)) {
+    const url = new URL(location.href);
+    url.searchParams.set('demo', '1');
+    history.replaceState(history.state, '', url);
+    demoMode = true;
+    showDemoControls();
+    serviceAvailable = false;
+    await loadProducts();
+    if (view === 'redeem') pickProduct(demoCodes.get(example).productId);
+  }
+  const value = verificationOnly ? entered : example;
   if (!codeFormat.test(value)) {
     input.setAttribute('aria-invalid', 'true');
     showResult('Enter a valid code', 'Use 3 to 64 letters, numbers, or hyphens. Start with a letter or number.', 'notice');
@@ -500,6 +511,9 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
+  if (demoMode && view === 'redeem' && demoCodes.get(value)?.productId === selectedProduct) {
+    demoRuns.delete(value);
+  }
   code = value;
   input.removeAttribute('aria-invalid');
   clearResult();
@@ -569,7 +583,6 @@ for (const button of document.querySelectorAll('[data-demo-code]')) {
   button.addEventListener('click', () => {
     if (!demoMode || view !== 'redeem' || busy || !serviceAvailable) return;
     const key = button.dataset.demoCode;
-    demoRuns.delete(key);
     pickProduct(demoCodes.get(key).productId);
     input.value = key;
     form.requestSubmit();
@@ -584,9 +597,13 @@ find('#warning-form').addEventListener('submit', (event) => {
 });
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
-for (const element of document.querySelectorAll('[data-demo-only]')) element.hidden = !demoMode;
-if (demoMode) {
+function showDemoControls() {
+  for (const element of document.querySelectorAll('[data-demo-only]')) element.hidden = false;
+  if (view === 'redeem') find('#page-description').textContent = 'Choose a product and try a sample code.';
   find('#warning-description').textContent = 'Demo mode uses sample codes and simulates the redemption result.';
+}
+if (demoMode) {
+  showDemoControls();
   if (!location.hash || location.hash === '#home') history.replaceState(history.state, '', '#warning');
 }
 renderProducts();
