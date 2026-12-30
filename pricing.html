@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Compare available ChatGPT, Codex, Grok and Gemini plans with prices in your preferred currency.">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-21">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-21">
+  <link rel="stylesheet" href="./styles.css?v=20261230-22">
+  <link rel="stylesheet" href="./pricing.css?v=20261230-22">
   <script defer src="./pricing.js?v=20261230-21"></script>
 </head>
 <body class="pricing-page">
@@ -29,30 +29,32 @@
       </div>
       <a class="secondary pricing-start" href="./#redeem">Start redemption</a>
     </section>
-    <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
-      <div class="pricing-filters" role="group" aria-label="Product categories">
-        <button type="button" data-brand="all" aria-label="All products" aria-pressed="true">All</button>
-        <button type="button" data-brand="chatgpt" aria-pressed="false">ChatGPT</button>
-        <button type="button" data-brand="codex" aria-pressed="false">Codex</button>
-        <button type="button" data-brand="grok" aria-pressed="false">Grok</button>
-        <button type="button" data-brand="gemini" aria-pressed="false">Gemini</button>
-      </div>
-      <div class="pricing-toolbar-options">
-        <label class="pricing-stock-toggle"><input id="in-stock-only" type="checkbox"> In stock only</label>
-        <details class="pricing-currency-switch">
-          <summary>
-            <span class="sr-only">Switch currency, current</span>
-            <span class="pricing-currency-current">USD</span>
-            <span class="currency-chevron" aria-hidden="true"></span>
-          </summary>
-          <div class="pricing-currencies" role="group" aria-label="Choose currency">
-            <button type="button" data-currency="USD" aria-pressed="true"><strong>USD</strong><span>US dollar</span></button>
-            <button type="button" data-currency="MMK" aria-pressed="false"><strong>MMK</strong><span>Myanmar kyat</span></button>
-            <button type="button" data-currency="THB" aria-pressed="false"><strong>THB</strong><span>Thai baht</span></button>
-            <button type="button" data-currency="EUR" aria-pressed="false"><strong>EUR</strong><span>Euro</span></button>
-            <button type="button" data-currency="CNY" aria-pressed="false"><strong>CNY</strong><span>Chinese yuan</span></button>
-          </div>
-        </details>
+    <section class="pricing-toolbar paper-stack" aria-label="Catalog filters" hidden>
+      <div class="paper-sheet">
+        <div class="pricing-filters" role="group" aria-label="Product categories">
+          <button type="button" data-brand="all" aria-label="All products" aria-pressed="true">All</button>
+          <button type="button" data-brand="chatgpt" aria-pressed="false">ChatGPT</button>
+          <button type="button" data-brand="codex" aria-pressed="false">Codex</button>
+          <button type="button" data-brand="grok" aria-pressed="false">Grok</button>
+          <button type="button" data-brand="gemini" aria-pressed="false">Gemini</button>
+        </div>
+        <div class="pricing-toolbar-options">
+          <label class="pricing-stock-toggle"><input id="in-stock-only" type="checkbox"> In stock only</label>
+          <details class="pricing-currency-switch">
+            <summary>
+              <span class="sr-only">Switch currency, current</span>
+              <span class="pricing-currency-current">USD</span>
+              <span class="currency-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="pricing-currencies" role="group" aria-label="Choose currency">
+              <button type="button" data-currency="USD" aria-pressed="true"><strong>USD</strong><span>US dollar</span></button>
+              <button type="button" data-currency="MMK" aria-pressed="false"><strong>MMK</strong><span>Myanmar kyat</span></button>
+              <button type="button" data-currency="THB" aria-pressed="false"><strong>THB</strong><span>Thai baht</span></button>
+              <button type="button" data-currency="EUR" aria-pressed="false"><strong>EUR</strong><span>Euro</span></button>
+              <button type="button" data-currency="CNY" aria-pressed="false"><strong>CNY</strong><span>Chinese yuan</span></button>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
     <div class="pricing-meta">
