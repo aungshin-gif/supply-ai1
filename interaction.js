@@ -54,21 +54,29 @@ if (guideLinks.length) {
   showGuide();
 }
 
-const copyChatGPTHomepage = document.querySelector('#copy-chatgpt-homepage');
-if (copyChatGPTHomepage) {
-  const homepage = document.querySelector('#chatgpt-homepage');
-  const status = document.querySelector('#chatgpt-copy-status');
-  copyChatGPTHomepage.hidden = false;
-  copyChatGPTHomepage.addEventListener('click', async () => {
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const link = document.getElementById(button.dataset.copy);
+  const status = button.closest('.guide-link').querySelector('.copy-status');
+  let reset;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(homepage.textContent);
-      status.textContent = 'ChatGPT link copied.';
+      await navigator.clipboard.writeText(link.textContent);
+      button.textContent = 'Copied ✓';
+      status.textContent = 'Link copied.';
+      status.classList.add('copy-done');
+      reset = setTimeout(() => {
+        button.textContent = 'Copy link';
+        status.textContent = '';
+      }, 2000);
     } catch {
       const range = document.createRange();
-      range.selectNodeContents(homepage);
+      range.selectNodeContents(link);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
+      status.classList.remove('copy-done');
       status.textContent = 'Link selected. Use Copy on your device.';
     }
   });
