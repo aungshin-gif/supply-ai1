@@ -31,6 +31,29 @@ document.addEventListener('click', (event) => {
   window.navigation.back();
 });
 
+const guideLinks = [...document.querySelectorAll('.guide-nav a')];
+if (guideLinks.length) {
+  const showGuide = () => {
+    const current = guideLinks.find(link => link.hash === location.hash) ?? guideLinks[0];
+    for (const link of guideLinks) {
+      const selected = link === current;
+      document.querySelector(link.hash).hidden = !selected;
+      if (selected) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  for (const link of guideLinks) {
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.replaceState(history.state, '', link.hash);
+      showGuide();
+    });
+  }
+  window.addEventListener('hashchange', showGuide);
+  showGuide();
+}
+
 const copyChatGPTHomepage = document.querySelector('#copy-chatgpt-homepage');
 if (copyChatGPTHomepage) {
   const homepage = document.querySelector('#chatgpt-homepage');
