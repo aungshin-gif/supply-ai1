@@ -15,7 +15,9 @@ const followup = find('#followup');
 const referenceValue = find('#reference-value');
 const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
-const configuredOrigin = find('meta[name="api-origin"]').content.trim();
+const apiConfig = find('meta[name="api-origin"]');
+const configuredOrigin = !apiConfig.dataset.siteOrigin || apiConfig.dataset.siteOrigin === location.origin
+  ? apiConfig.content.trim() : '';
 const origin = configuredOrigin || (location.hostname.endsWith('.github.io') ? '' : location.origin);
 const codeFormat = /^[A-Za-z0-9][A-Za-z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('en');
