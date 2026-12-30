@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261231-1">
+  <link rel="stylesheet" href="./styles.css?v=20261231-2">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261231-1"></script>
+  <script defer src="./app.js?v=20261231-2"></script>
 </head>
 <body id="home">
   <header class="site-header">
@@ -116,8 +116,10 @@
           <p>Last updated 30 December 2026</p>
           <h2>Code checks</h2>
           <p>When you check a code, Gamepay sends the code and selected product to its verification service. The service checks registered codes with the supplier and retrieves the plan or redemption status.</p>
+          <h2>Account details for redemption</h2>
+          <p>When online redemption is available and you give permission, Gamepay sends the account details you enter to the activation supplier so it can apply the plan to your account. Gamepay does not save those details. The supplier handles them on its own systems.</p>
           <h2>Order records</h2>
-          <p>Gamepay keeps a digital fingerprint and the last characters of registered codes, along with the product, status and time of the latest check. These records help support identify your order.</p>
+          <p>Gamepay keeps a digital fingerprint and the last characters of registered codes, along with the product, status and time of the latest check. For redemptions started here, Gamepay also keeps the order reference and the time you gave permission. These records help support identify your order.</p>
           <h2>Contacting support</h2>
           <p>Share your order reference and a description of the problem. Hide full codes, payment details and account information in screenshots. Telegram handles messages under its own privacy policy.</p>
         </article>
@@ -159,7 +161,7 @@
         <dl class="warning-list">
           <div><dt>Match the code to the product</dt><dd>Choose the product listed on your activation code.</dd></div>
           <div><dt>Check your plan requirements</dt><dd>Account, subscription, and region requirements can vary by plan. Review them before activation.</dd></div>
-          <div><dt>Keep account credentials private</dt><dd>Enter your activation code only. Keep passwords, account sessions, and payment details private.</dd></div>
+          <div><dt id="warning-credentials-title">Keep account credentials private</dt><dd id="warning-credentials-copy">Enter your activation code only. Keep passwords, account sessions, and payment details private.</dd></div>
         </dl>
         <form class="warning-actions key-actions" id="warning-form">
           <label class="acknowledgment"><input id="warning-ack" type="checkbox" required> I have read and understood the warnings.</label>
@@ -233,7 +235,7 @@
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div id="confirmed-duration"><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
-          <section class="verification-box" aria-labelledby="account-title">
+          <section class="verification-box" id="account-summary" aria-labelledby="account-title">
             <h3 id="account-title">Account requirements</h3>
             <p id="account-review"></p>
           </section>
@@ -247,14 +249,18 @@
             </div>
           </section>
           <section class="demo-session account-entry" id="account-entry" hidden aria-labelledby="credential-label">
+            <p class="account-alert" id="previous-failed" hidden>Your last attempt with this code did not finish. The code can be used again.</p>
             <fieldset id="credential-methods" class="credential-methods" hidden><legend>Redemption method</legend></fieldset>
             <label id="credential-label" for="credential-input"></label>
             <p class="field-hint" id="credential-hint"></p>
-            <textarea id="credential-input" rows="5" autocomplete="off" spellcheck="false" aria-describedby="credential-hint"></textarea>
+            <ol class="account-steps" id="credential-steps"></ol>
+            <p class="account-alert" id="credential-caution"></p>
+            <textarea id="credential-input" rows="5" maxlength="100000" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="credential-hint credential-status"></textarea>
             <div class="demo-session-actions">
-              <button class="secondary" id="load-mock-sample" type="button">Load sample</button>
+              <button class="secondary" id="load-mock-sample" type="button" hidden>Load sample</button>
               <p id="credential-status" role="status"></p>
             </div>
+            <label class="acknowledgment" id="consent-row"><input id="consent" type="checkbox"><span id="consent-copy"></span></label>
           </section>
           <p class="field-hint verification-note" id="verification-only-note" hidden>Only the code was checked. Account eligibility is unverified. No account details are needed here. Track status for updates.</p>
           <div class="actions">

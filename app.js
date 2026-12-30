@@ -51,11 +51,12 @@ const sampleAccount = { mode: 'demo', account: 'sample-account' };
 const sampleSession = JSON.stringify(sampleAccount, null, 2);
 let demoRunCount = 0;
 
-function accountGuidance(product) {
+function accountGuidance(product, withNeeds = true) {
   if (demoMode) return 'Use the built-in sample account. No real account is needed.';
   const guidance = product?.accountRequirements;
-  return typeof guidance === 'string' && guidance.trim()
+  const text = typeof guidance === 'string' && guidance.trim()
     ? guidance.trim() : 'Check the account requirements on your order.';
+  return withNeeds && redeemMode && productNeeds.has(product?.category) ? `${text} ${productNeeds.get(product.category)}` : text;
 }
 
 let view = '';
@@ -72,40 +73,131 @@ let serviceAvailable = false;
 let catalogFailed = false;
 let verificationOnly = false;
 let mockMode = false;
+let redeemMode = false;
 let credentialKind = '';
 let credential = null;
 let submitted = false;
+let pollStarted = 0;
 const localPage = ['127.0.0.1', 'localhost'].includes(location.hostname) && origin === location.origin;
 const accountEntry = find('#account-entry');
 const credentialMethods = find('#credential-methods');
 const credentialInput = find('#credential-input');
 const credentialStatus = find('#credential-status');
 const loadMockSample = find('#load-mock-sample');
-const credentialCopy = new Map([
-  ['session', ['ChatGPT session JSON', 'The full JSON from chatgpt.com/api/auth/session.']],
-  ['account_id', ['ChatGPT account ID', 'The 36-character account.id from your ChatGPT session.']],
-  ['grok_sso', ['Grok SSO', 'The sso cookie value from grok.com. It starts with eyJ.']],
-  ['google_session', ['Google session', 'The exported Google session for the one account you want to use.']],
+const consent = find('#consent');
+const uuidFormat = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+const googleCookie = /(?:^|[;\s])__Secure-[13]PSID=[^;\s]+/;
+const sessionUrl = 'https://chatgpt.com/api/auth/session';
+const accessRisk = brand => `This ${brand} session gives access to your account. Share it only if you trust this service. After redemption finishes, sign out of all sessions in your ${brand} settings.`;
+const productNeeds = new Map([
+  ['ChatGPT', 'After your code is checked, you will need your ChatGPT session JSON or your account ID. The page shows which one your code uses.'],
+  ['Grok', 'After your code is checked, you will need the sso cookie value from grok.com. A computer browser is easiest.'],
+  ['Gemini', 'After your code is checked, you will need your exported Google session or Google cookies. Ask your seller how to export them if you are unsure.'],
 ]);
+const credentialCopy = new Map([
+  ['session', {
+    label: 'ChatGPT session JSON', short: 'Session JSON', rows: 6, placeholder: '{"user": {...}, "accessToken": "..."}',
+    hint: 'This code needs the session text from the ChatGPT account that will receive the plan.',
+    steps: ['Sign in at chatgpt.com with that account.', `In the same browser, open ${sessionUrl}.`, 'Copy all of the text on that page and paste it below.'],
+    caution: accessRisk('ChatGPT'),
+    consent: 'I allow Gamepay to send my ChatGPT session to the activation supplier to redeem this code on my account.',
+  }],
+  ['account_id', {
+    label: 'ChatGPT account ID', short: 'Account ID', rows: 2, placeholder: 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
+    hint: 'This code can use your 36-character ChatGPT account ID. This is the option that shares the least.',
+    steps: ['Sign in at chatgpt.com with the account that will receive the plan.', `In the same browser, open ${sessionUrl}.`, 'Find the "account" section and copy only the value of its "id", without the quotes.'],
+    caution: 'Use the id inside "account". The "user" id that starts with user- will not work. This method does not check your current plan and replaces it.',
+    consent: 'I allow Gamepay to send my ChatGPT account ID to the activation supplier to redeem this code on my account.',
+  }],
+  ['grok_sso', {
+    label: 'Grok SSO value', short: 'Grok SSO', rows: 3, placeholder: 'eyJ...',
+    hint: 'This code needs the sso cookie value from the Grok account that will receive the plan.',
+    steps: ['Sign in at grok.com in a computer browser.', 'Open developer tools (F12), then Application in Chrome or Edge, or Storage in Firefox.', 'Open Cookies for grok.com, select "sso", and copy only its value. It starts with eyJ.'],
+    caution: accessRisk('Grok'),
+    consent: 'I allow Gamepay to send my Grok session to the activation supplier to redeem this code on my account.',
+  }],
+  ['google_session', {
+    label: 'Google session', short: 'Google session', rows: 6, placeholder: 'Paste your exported Google session or cookies',
+    hint: 'This code needs the Google session for the account that will receive the plan.',
+    steps: ['Open a private window and sign in to only that Google account.', 'Open one.google.com or play.google.com.', 'Export the google-session/v1 JSON, or copy the cookie text that includes __Secure-1PSID or __Secure-3PSID. Ask your seller if you need help exporting.'],
+    caution: 'These cookies give access to your whole Google account, including Gmail and Drive. Continue only if you accept that risk. If you paste only google.com cookies, turn off auto-renewal in Google Play yourself afterwards.',
+    consent: 'I understand the risk and allow Gamepay to send my Google session to the activation supplier to redeem this code on my account.',
+  }],
+]);
+
+function setCredentialStatus(text, error = false) {
+  credentialStatus.textContent = text;
+  credentialStatus.toggleAttribute('data-error', error);
+  if (error) credentialInput.setAttribute('aria-invalid', 'true');
+  else credentialInput.removeAttribute('aria-invalid');
+}
 
 function clearCredential() {
   credential = null;
   credentialInput.value = '';
-  credentialStatus.textContent = '';
+  consent.checked = false;
+  setCredentialStatus('');
+}
+
+// Mirrors the relay's format checks so typing mistakes are caught before sending.
+function readCredential(kind, raw) {
+  const text = raw.trim();
+  if (!text) return {};
+  if (kind === 'account_id') {
+    return uuidFormat.test(text) ? { value: text, note: 'Account ID format looks right.' }
+      : { error: 'Enter the 36-character id from the "account" section.' };
+  }
+  if (kind === 'grok_sso') {
+    return /^eyJ[A-Za-z0-9._-]+$/.test(text) && text.length <= 8192 ? { value: text, note: 'SSO format looks right.' }
+      : { error: 'Paste only the sso value. It starts with eyJ.' };
+  }
+  if (kind === 'google_session' && !text.startsWith('{')) {
+    return googleCookie.test(text) ? { value: text, note: 'Cookie format looks right.' }
+      : { error: 'Include the __Secure-1PSID or __Secure-3PSID cookie.' };
+  }
+  let data;
+  try { data = JSON.parse(text); } catch { return { error: 'This text is incomplete. Copy all of it again.' }; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { error: 'Paste the full session text.' };
+  const filled = value => typeof value === 'string' && value.trim() !== '';
+  if (kind === 'google_session') {
+    if (data.account_mismatch === true || (filled(data.email) && filled(data.session_email)
+        && data.email.toLowerCase() !== data.session_email.toLowerCase())) {
+      return { error: 'This session belongs to a different Google account. Export it again with one account signed in.' };
+    }
+    const usable = (typeof data.cookie === 'string' && googleCookie.test(data.cookie)) || (Array.isArray(data.cookies) && data.cookies.length > 0);
+    if (!usable) return { error: 'Google cookies are missing from this session.' };
+  } else {
+    const idCard = !credentialMethods.hidden;
+    const usable = idCard ? typeof data.account?.id === 'string' && uuidFormat.test(data.account.id) && filled(data.user?.email)
+      : filled(data.accessToken);
+    if (!usable) return { error: 'Session details are missing. Sign in to ChatGPT and copy the full text again.' };
+  }
+  const email = kind === 'session' ? data.user?.email : data.session_email || data.email;
+  return { value: data, note: filled(email) ? `Account: ${email}` : 'Session format looks right.' };
 }
 
 function selectCredential(kind) {
   clearCredential();
   credentialKind = kind;
-  const [label, hint] = credentialCopy.get(kind);
-  find('#credential-label').textContent = label;
-  find('#credential-hint').textContent = `${hint} This local test accepts the sample only.`;
-  credentialInput.rows = kind === 'account_id' || kind === 'grok_sso' ? 2 : 6;
-  credentialInput.readOnly = true;
+  const copy = credentialCopy.get(kind);
+  find('#credential-label').textContent = copy.label;
+  find('#credential-hint').textContent = mockMode ? `${copy.hint} This local test accepts the sample only.` : copy.hint;
+  find('#credential-steps').replaceChildren(...copy.steps.map(step => {
+    const item = document.createElement('li');
+    item.textContent = step;
+    return item;
+  }));
+  find('#credential-caution').textContent = copy.caution;
+  find('#consent-copy').textContent = copy.consent;
+  credentialInput.rows = copy.rows;
+  credentialInput.placeholder = mockMode ? 'Sample appears here' : copy.placeholder;
+  credentialInput.readOnly = mockMode;
+  loadMockSample.hidden = !mockMode;
   setBusy(busy);
 }
 
-function showCredentialFields(kinds) {
+function showCredentialFields(kinds, previousFailed) {
+  find('#previous-failed').hidden = !previousFailed;
   credentialMethods.querySelectorAll('label').forEach(label => label.remove());
   credentialMethods.hidden = kinds.length < 2;
   if (kinds.length > 1) {
@@ -116,12 +208,21 @@ function showCredentialFields(kinds) {
       radio.name = 'credential-kind';
       radio.value = kind;
       radio.checked = kind === kinds[0];
-      label.append(radio, credentialCopy.get(kind)[0].replace('ChatGPT ', ''));
+      label.append(radio, credentialCopy.get(kind).short);
       credentialMethods.append(label);
     }
   }
   accountEntry.hidden = false;
   selectCredential(kinds[0]);
+}
+
+function showRedemptionWarning(enabled) {
+  find('#warning-description').textContent = enabled
+    ? 'Check these points before you redeem your code.' : 'Verify your activation code and track its supplier status.';
+  find('#warning-credentials-title').textContent = enabled ? 'You choose whether to share account access' : 'Keep account credentials private';
+  find('#warning-credentials-copy').textContent = enabled
+    ? 'Redemption sends your account session or ID to the activation supplier. A session gives access to your account. Nothing is sent until you give permission. Never enter your password or payment details.'
+    : 'Enter your activation code only. Keep passwords, account sessions, and payment details private.';
 }
 
 function showMockExamples(examples) {
@@ -168,12 +269,12 @@ function demoResponse(action, body) {
   };
 }
 
-async function requestJson(url, { body, signal }) {
+async function requestJson(url, { body, signal, wait = 8000 }) {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (signal?.aborted) cancel();
   else signal?.addEventListener('abort', cancel, { once: true });
-  const timeout = setTimeout(cancel, 8000);
+  const timeout = setTimeout(cancel, wait);
   const options = { signal: controller.signal };
   if (body) {
     options.method = 'POST';
@@ -227,11 +328,11 @@ function renderProducts() {
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const name = document.createElement('strong');
-    name.textContent = verificationOnly || mockMode ? product.category : product.name;
+    name.textContent = verificationOnly || redeemMode ? product.category : product.name;
     const duration = document.createElement('span');
     duration.textContent = formatDuration(product.durationMonths);
     meta.append(name);
-    if (!verificationOnly && !mockMode) meta.append(duration);
+    if (!verificationOnly && !redeemMode) meta.append(duration);
     button.append(meta);
     button.addEventListener('click', () => pickProduct(product.id));
     return button;
@@ -261,12 +362,14 @@ async function loadProducts() {
       throw new Error('Invalid catalog');
     }
     products = body.products;
-    verificationOnly = body.verificationOnly === true;
+    redeemMode = mock || (!demoMode && body.mode === 'live' && body.redemptionEnabled === true);
+    verificationOnly = !redeemMode && body.verificationOnly === true;
     mockMode = mock;
+    if (!demoMode) showRedemptionWarning(redeemMode);
     if (mock) showMockExamples(body.examples);
     else find('#mock-notice').hidden = true;
-    input.autocapitalize = verificationOnly ? 'off' : 'characters';
-    redeem.hidden = !demoMode && !mockMode;
+    input.autocapitalize = verificationOnly || (redeemMode && !mockMode) ? 'off' : 'characters';
+    redeem.hidden = !demoMode && !redeemMode;
     find('#verification-only-note').hidden = !verificationOnly;
     find('#track-verified-code').hidden = !verificationOnly;
     find('#confirm-title').textContent = verificationOnly ? 'Review your code' : 'Review your redemption';
@@ -295,8 +398,10 @@ function setBusy(value) {
   busy = value;
   for (const control of [submit, refresh, changeProduct, pasteSample]) control.disabled = value;
   for (const button of document.querySelectorAll('[data-demo-code]')) button.disabled = value || !serviceAvailable;
-  redeem.disabled = value || (mockMode ? credential === null : !demoMode || demoSession.value !== sampleSession);
+  redeem.disabled = value || (redeemMode ? credential === null || !consent.checked : !demoMode || demoSession.value !== sampleSession);
   loadMockSample.disabled = value;
+  consent.disabled = value;
+  credentialInput.readOnly = value || mockMode;
   credentialMethods.disabled = value;
   for (const button of find('#mock-examples').children) button.disabled = value;
   for (const control of find('#products').children) control.disabled = value || !serviceAvailable;
@@ -340,7 +445,7 @@ function updateRequirements(product) {
     ? 'Use the same code you entered to start redemption.'
     : 'Enter the code for the product you selected.';
   find('#requirements-copy').textContent = visible
-    ? `Have a redemption code for ${verificationOnly || mockMode ? product.category : product.name} ready.` : '';
+    ? `Have a redemption code for ${verificationOnly || redeemMode ? product.category : product.name} ready.` : '';
   find('#requirements-note').textContent = visible ? accountGuidance(product) : '';
 }
 
@@ -353,7 +458,7 @@ function resetFlow(keepCode = false) {
   input.removeAttribute('aria-invalid');
   const product = products.find(item => item.id === selectedProduct);
   productSelection.hidden = view !== 'redeem' || !product;
-  find('#selected-product').textContent = (verificationOnly || mockMode ? product?.category : product?.name) ?? '';
+  find('#selected-product').textContent = (verificationOnly || redeemMode ? product?.category : product?.name) ?? '';
   updateRequirements(product);
   form.hidden = !serviceAvailable;
   showCodeEntry((view === 'status' && serviceAvailable) || (view === 'redeem' && Boolean(product)));
@@ -364,6 +469,7 @@ function resetFlow(keepCode = false) {
   clearCredential();
   accountEntry.hidden = true;
   submitted = false;
+  pollStarted = 0;
   find('#mock-examples').hidden = view !== 'redeem';
   clearResult();
   setStep(product ? 2 : 1);
@@ -424,7 +530,7 @@ function showView() {
   submit.textContent = statusView ? 'Check status' : 'Check code';
   resetFlow(Boolean(previous));
   showAvailability();
-  if (view === 'redeem' || statusView) loadProducts();
+  if (view === 'redeem' || statusView || (isWarning && !demoMode)) loadProducts();
   if (landingAnchor) {
     requestAnimationFrame(() => find(landingAnchor).scrollIntoView());
   } else if (heading) {
@@ -468,11 +574,12 @@ function renderResponse(data, action) {
     showCodeIssue('This code belongs to a different product', 'Choose the matching product and check the code again.');
     return;
   }
-  if (mockMode && action === 'redeem' && ['credential_invalid', 'account_rejected', 'try_later'].includes(data.status)) {
+  if (redeemMode && action === 'redeem' && ['credential_invalid', 'account_rejected', 'try_later', 'consent_required'].includes(data.status)) {
     submitted = false;
     confirmation.hidden = false;
     setStep(3);
-    if (data.status === 'try_later') showResult('Redemption was not started', 'Wait a moment, then confirm again.', 'notice');
+    if (data.status === 'consent_required') showResult('Permission needed', 'Enter your account details and tick the permission box to continue.', 'notice');
+    else if (data.status === 'try_later') showResult('Redemption was not started', 'Wait a moment, then confirm again.', 'notice');
     else showResult('Account details were not accepted', 'Your code was not used. Check the account details and try again.', 'notice');
     return;
   }
@@ -481,13 +588,13 @@ function renderResponse(data, action) {
     showCodeIssue('Code unavailable', 'The supplier could not confirm that this code is available.');
     return;
   }
-  if (verificationOnly || mockMode ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
+  if (verificationOnly || redeemMode ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
 
   if (data.status === 'available' && action === 'check') {
-    if (mockMode) {
+    if (redeemMode) {
       const kinds = data.credentialKinds;
       if (!Array.isArray(kinds) || !kinds.length || !kinds.every(kind => credentialCopy.has(kind))) throw new Error('Invalid requirements');
-      showCredentialFields(kinds);
+      showCredentialFields(kinds, data.previousFailed === true);
     }
     find('#package-name').textContent = data.package.name;
     const icon = find('#package-logo');
@@ -500,14 +607,14 @@ function renderResponse(data, action) {
     find('#package-duration').textContent = data.package.durationMonths ? formatDuration(data.package.durationMonths) : '';
     showCodeEntry(false);
     const review = find('#account-review');
-    if (review) review.textContent = accountGuidance(products.find(item => item.id === selectedProduct));
+    if (review) review.textContent = accountGuidance(products.find(item => item.id === selectedProduct), false);
     confirmation.hidden = false;
     clearResult();
     setStep(3);
     find('#confirm-title').focus();
     return;
   }
-  if (mockMode && data.status === 'available' && action === 'status' && submitted) {
+  if (redeemMode && data.status === 'available' && action === 'status' && submitted) {
     showResult('Redemption status is uncertain', 'Do not submit again. Refresh status or contact support.', 'notice');
     showActions({ canRefresh: true, canRestart: true });
     return;
@@ -521,8 +628,8 @@ function renderResponse(data, action) {
     showCodeIssue('Supplier action required', 'Contact support for help with this redemption.');
     return;
   }
-  if (mockMode) clearCredential();
-  if (mockMode && data.status === 'uncertain') {
+  if (redeemMode) clearCredential();
+  if (redeemMode && data.status === 'uncertain') {
     confirmation.hidden = true;
     showCodeEntry(false);
     setStep(4);
@@ -530,7 +637,7 @@ function renderResponse(data, action) {
     showActions({ canRefresh: true, canRestart: true });
     return;
   }
-  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || (!verificationOnly && !mockMode && typeof data.reference !== 'string')) {
+  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || (!verificationOnly && !redeemMode && typeof data.reference !== 'string')) {
     throw new Error('Unexpected status');
   }
 
@@ -542,21 +649,25 @@ function renderResponse(data, action) {
     showActions({ canRestart: true });
   } else if (data.status === 'rejected') {
     showResult('Redemption rejected', demoMode || mockMode ? 'This sample code simulates a rejected redemption.'
+      : redeemMode ? 'The provider could not complete this redemption. Check the code again to see if you can retry, or contact support.'
       : 'The provider declined this redemption. Check the details before trying again.', 'rejected', data.reference);
     showActions({ canRestart: true });
   } else {
     showResult('Processing', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
-    if (!verificationOnly) pollTimer = setTimeout(() => run('status'), mockMode ? 3000 : 1200);
+    if (redeemMode) {
+      pollStarted ||= Date.now();
+      pollTimer = setTimeout(() => run('status'), Date.now() - pollStarted < 600000 ? 5000 : 30000);
+    } else if (!verificationOnly) pollTimer = setTimeout(() => run('status'), 1200);
   }
 }
 
 async function run(action) {
   if (!serviceAvailable || busy || !code) return;
-  if (action === 'redeem' && (confirmation.hidden || (mockMode ? credential === null : !demoMode || demoSession.value !== sampleSession))) return;
+  if (action === 'redeem' && (confirmation.hidden || (redeemMode ? credential === null || !consent.checked : !demoMode || demoSession.value !== sampleSession))) return;
   const body = action === 'status' ? { code } : { code, productId: selectedProduct };
-  if (mockMode && action === 'redeem') {
-    Object.assign(body, { credentialKind, credential });
+  if (redeemMode && action === 'redeem') {
+    Object.assign(body, { credentialKind, credential, consent: true });
     clearCredential();
     submitted = true;
   }
@@ -577,6 +688,7 @@ async function run(action) {
     const data = await requestData(action, {
       body,
       signal: request.signal,
+      wait: redeemMode && action === 'redeem' ? 45000 : 8000,
     });
     if (current !== generation) return;
     showActions();
@@ -590,7 +702,7 @@ async function run(action) {
     if (action === 'redeem' || (action === 'status' && codeEntry.hidden)) {
       confirmation.hidden = true;
       setStep(4);
-      if (mockMode) showResult('Redemption status is uncertain', 'Do not submit again. Refresh status to see whether the request went through.', 'notice');
+      if (redeemMode) showResult('Redemption status is uncertain', 'Do not submit again. Refresh status to see whether the request went through.', 'notice');
       else showResult('Redemption status is unavailable', 'Refresh status to see whether the request went through.', 'notice');
       showActions({ canRefresh: true, canRestart: true });
     } else {
@@ -610,7 +722,7 @@ form.addEventListener('submit', async (event) => {
 
   const entered = input.value.trim();
   const example = entered.toUpperCase();
-  if (!demoMode && !mockMode && demoCodes.has(example)) {
+  if (!demoMode && !redeemMode && demoCodes.has(example)) {
     const url = new URL(location.href);
     url.searchParams.set('demo', '1');
     history.replaceState(history.state, '', url);
@@ -620,7 +732,7 @@ form.addEventListener('submit', async (event) => {
     await loadProducts();
     if (view === 'redeem') pickProduct(demoCodes.get(example).productId);
   }
-  const value = verificationOnly ? entered : example;
+  const value = verificationOnly || (redeemMode && !mockMode) ? entered : example;
   if (!codeFormat.test(value)) {
     input.setAttribute('aria-invalid', 'true');
     showResult('Enter a valid code', 'Use 3 to 64 letters, numbers, or hyphens. Start with a letter or number.', 'notice');
@@ -691,6 +803,15 @@ pasteSample.addEventListener('click', async () => {
   }
 });
 credentialMethods.addEventListener('change', event => selectCredential(event.target.value));
+credentialInput.addEventListener('input', () => {
+  if (mockMode) return;
+  const { value = null, note = '', error } = readCredential(credentialKind, credentialInput.value);
+  credential = value;
+  consent.checked = false;
+  setCredentialStatus(error ?? note, Boolean(error));
+  setBusy(busy);
+});
+consent.addEventListener('change', () => setBusy(busy));
 loadMockSample.addEventListener('click', async () => {
   if (!mockMode || busy || confirmation.hidden) return;
   const current = generation;

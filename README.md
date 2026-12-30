@@ -6,7 +6,7 @@ For a separate deployment, set the `api-origin` meta tag to the relay's HTTPS or
 
 To serve the frontend beside the relay during development, run `FRONTEND_DIR=../supply-ai1 node server.mjs` from the relay checkout and open `http://127.0.0.1:3000`.
 
-To try the full redemption flow locally, start the relay with `MOCK_REDEMPTION=1 FRONTEND_DIR=../supply-ai1 node server.mjs`. Only on a loopback address, the page then shows the account field that the checked code requires, sends the sample details to the relay on Confirm, and follows the result. The public site keeps its current behavior.
+When the relay catalog includes `redemptionEnabled: true`, the confirm step explains the account details that the checked code requires. Confirm stays disabled until the customer ticks the permission box. To try this locally with fake data, start the relay with `MOCK_REDEMPTION=1 FRONTEND_DIR=../supply-ai1 node server.mjs`.
 
 ## Stocks and pricing
 
