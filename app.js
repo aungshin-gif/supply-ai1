@@ -299,8 +299,18 @@ function showView() {
     nextView = warningAccepted ? 'redeem' : 'warning';
     if (!warningAccepted) history.replaceState(history.state, '', '#warning');
   }
-  const landingAnchor = ['#about', '#faq', '#policy'].includes(hash) ? hash : '';
-  if (nextView === view) return;
+  const policy = hash === '#policy' ? '#terms' : hash;
+  const isPolicy = ['#terms', '#privacy', '#refund'].includes(policy);
+  if (isPolicy) nextView = policy.slice(1);
+  const landingAnchor = ['#about', '#faq', '#help'].includes(hash) ? hash : '';
+  for (const link of document.querySelectorAll('.site-footer nav a, .policy-tabs a')) {
+    if (link.hash === policy) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (nextView === view) {
+    if (hash === '#home') window.scrollTo(0, 0);
+    return;
+  }
   const previous = view;
   view = nextView;
   const isHome = view === 'home';
@@ -309,7 +319,14 @@ function showView() {
   find('#demo-examples').hidden = view !== 'redeem';
   find('#landing').hidden = !isHome;
   find('#warning').hidden = !isWarning;
-  find('#workspace').hidden = isHome || isWarning;
+  find('#workspace').hidden = isHome || isWarning || isPolicy;
+  find('#help').hidden = !isHome;
+  find('#policies').hidden = !isPolicy;
+  for (const article of document.querySelectorAll('#policies article')) {
+    article.hidden = article.dataset.policy !== view;
+  }
+  const heading = isPolicy ? find('#policies article:not([hidden]) h1') : null;
+  document.title = heading ? heading.textContent + ' | Gamepay VOL2' : 'Gamepay VOL2 Redemption Site';
   if (isWarning) {
     warningAccepted = false;
     warningAck.checked = false;
@@ -330,6 +347,9 @@ function showView() {
   if (view === 'redeem' || statusView) loadProducts();
   if (landingAnchor) {
     requestAnimationFrame(() => find(landingAnchor).scrollIntoView());
+  } else if (heading) {
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   } else if (previous) {
     const title = isHome ? '#home-title' : isWarning ? '#warning-title' : '#page-title';
     find(title).focus({ preventScroll: true });

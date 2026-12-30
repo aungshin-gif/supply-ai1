@@ -7,11 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-34">
+  <link rel="stylesheet" href="./styles.css?v=20261230-35">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-34"></script>
+  <script defer src="./app.js?v=20261230-35"></script>
 </head>
-<body>
+<body id="home">
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" id="home-link" href="#home" aria-current="page">
@@ -56,25 +56,96 @@
             <li class="brutal-panel paper-panel"><div><strong>Track the result</strong><p>Enter the same code again.</p></div></li>
           </ol>
         </section>
-        <div class="info-columns">
-          <section id="faq" aria-labelledby="faq-title">
-            <h2 id="faq-title">FAQ</h2>
-            <details><summary>Which code should I use?</summary><p>Use the redemption code issued for your product.</p></details>
-            <details><summary>What if the product does not match my code?</summary><p>Choose the product for your code and check it again. Your entry stays in the form when you change products.</p></details>
-            <details><summary>What if my redemption is still processing?</summary><p>Use Track status with the same code. The status page shows the latest result and reference when available.</p></details>
-          </section>
-          <section id="policy" aria-labelledby="policy-title">
-            <h2 id="policy-title">Redemption policy</h2>
-            <p>Use the code issued for your product. Account eligibility depends on the selected package.</p>
-            <p>Keep passwords, account sessions, and payment details private.</p>
-          </section>
-        </div>
+        <section class="info-card" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Frequently asked questions</h2>
+          <details name="faq"><summary>Do I need to sign in to Gamepay?</summary>
+            <p>No. You can check a code and track its status without a Gamepay account.</p>
+          </details>
+          <details name="faq"><summary>What should I check before buying?</summary>
+            <p>Check your current subscription, account region and the plan on the listing. Some ChatGPT offers require a personal Free account. A half-price offer also requires the matching discount on your account.</p>
+          </details>
+          <details name="faq"><summary>Which products can I check?</summary>
+            <p>You can check registered ChatGPT, Grok and Gemini codes. Choose the product on your receipt. Each code works only with its matching product.</p>
+          </details>
+          <details name="faq"><summary>Why are the Grok and Gemini guides locked?</summary>
+            <p>Only the ChatGPT guide is available so far. You can still check a Grok or Gemini code. Ask your seller about plan requirements before buying.</p>
+          </details>
+          <details name="faq"><summary>What does “Code confirmed” mean?</summary>
+            <p>The supplier confirmed that your code matches the package shown. To see whether activation has finished, enter the same code in <a href="#status">Track status</a>.</p>
+          </details>
+          <details name="faq"><summary>What if I chose the wrong product?</summary>
+            <p>Select Change product, choose the brand on your receipt and check the code again. If the package still looks wrong, contact support before continuing.</p>
+          </details>
+          <details name="faq"><summary>What if my connection drops during activation?</summary>
+            <p>Reconnect and check <a href="#status">Track status</a> before trying again. If the result stays on Processing or shows Rejected, contact support with your order reference.</p>
+          </details>
+          <details name="faq"><summary>How long is my key valid?</summary>
+            <p>Use your key within one day of purchase. Keys that expire because they went unused cannot be replaced or refunded. See the <a href="#refund">Refund Policy</a>.</p>
+          </details>
+        </section>
       </div>
-      <footer class="site-footer">
-        <span>Gamepay VOL2</span>
-        <nav aria-label="Site information"><a href="#about">About</a><a href="#faq">FAQ</a><a href="#policy">Redemption policy</a></nav>
-      </footer>
     </div>
+
+    <section id="policies" hidden>
+      <a class="back-link" href="#faq"><span class="keycap" aria-hidden="true">←</span> Back</a>
+      <div class="info-card">
+        <article data-policy="terms" hidden>
+          <h1 tabindex="-1">Terms of Service</h1>
+          <p>Last updated 30 December 2026</p>
+          <h2>1. Using Gamepay VOL2</h2>
+          <p>Use this site to verify an activation code and check the supplier’s latest status. You can use both features without registering.</p>
+          <h2>2. One key, one product</h2>
+          <p>Choose the product you purchased. A ChatGPT key cannot be used for Grok or Gemini. Check the plan and region on your receipt before you continue.</p>
+          <h2>3. Account requirements</h2>
+          <p>Check the requirements for your specific plan. If it requires a Free account, wait until your paid subscription has ended. A lower tier cannot replace an active higher tier.</p>
+          <h2>4. Your responsibility</h2>
+          <p>Use your own eligible account and double-check the product and code. Keep your password, login codes and account session private.</p>
+          <h2>5. Key validity</h2>
+          <p>Use your key within one day of purchase. We cannot replace an unused key after it expires.</p>
+          <h2>6. During activation</h2>
+          <p>Activation typically takes 1 to 4 minutes. Stay signed in to your product account. If you lose your connection, check the status before you retry.</p>
+          <h2>7. Changes to these terms</h2>
+          <p>We may update these terms. The date above shows when we last changed them.</p>
+        </article>
+        <article data-policy="privacy" hidden>
+          <h1 tabindex="-1">Privacy Policy</h1>
+          <p>Last updated 30 December 2026</p>
+          <h2>Code checks</h2>
+          <p>When you check a code, Gamepay sends the code and selected product to its verification service. The service checks registered codes with the supplier and retrieves the plan or redemption status.</p>
+          <h2>Order records</h2>
+          <p>Gamepay keeps a digital fingerprint and the last characters of registered codes, along with the product, status and time of the latest check. These records help support identify your order.</p>
+          <h2>Contacting support</h2>
+          <p>Share your order reference and a description of the problem. Hide full codes, payment details and account information in screenshots. Telegram handles messages under its own privacy policy.</p>
+        </article>
+        <article data-policy="refund" hidden>
+          <h1 tabindex="-1">Refund Policy</h1>
+          <p>Last updated 30 December 2026</p>
+          <h2>When refunds are unavailable</h2>
+          <ul>
+            <li>You activated the subscription on the wrong account.</li>
+            <li>Incorrect or incomplete details caused activation to fail.</li>
+            <li>The plan required a Free account and you already had an active paid subscription.</li>
+            <li>You left the key unused for more than one day after purchase.</li>
+          </ul>
+          <h2>If your connection drops</h2>
+          <p>Activation can take 1 to 4 minutes. Stay signed in, reconnect and use <a href="#status">Track status</a> with your original code.</p>
+          <h2>Before you redeem</h2>
+          <p>Confirm the product, plan, region and account eligibility. If anything looks wrong, pause and ask support to check your order.</p>
+          <h2>Request a review</h2>
+          <p>If your code was rejected or the subscription did not arrive, contact support with your order reference, purchase date and the status shown. We’ll review what happened. Your rights under applicable law still apply.</p>
+        </article>
+        <nav class="policy-tabs" aria-label="Policies">
+          <a href="#terms">Terms of Service</a>
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#refund">Refund Policy</a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="help" class="info-card" aria-labelledby="help-title">
+      <div><h2 id="help-title">Need help?</h2><p>Have your order reference ready.</p></div>
+      <a class="telegram" href="https://t.me/angsthtun" target="_blank" rel="noopener noreferrer">Chat on Telegram <small>@angsthtun</small></a>
+    </section>
 
     <section class="workspace" id="warning" aria-labelledby="warning-title" hidden>
       <a class="back-link" href="#home" data-back><span class="keycap" aria-hidden="true">←</span> Back</a>
@@ -195,5 +266,19 @@
       </section>
     </div>
   </main>
+  <footer class="shell site-footer">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <div><strong>Gamepay VOL2</strong><p>Check your code and track activation.</p></div>
+    </div>
+    <nav aria-label="Site information">
+      <a href="#faq">FAQ</a>
+      <a href="#terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#refund">Refund Policy</a>
+      <a href="#help">Need help?</a>
+    </nav>
+    <div class="footer-base">© 2026 Gamepay VOL2 <a href="#home">Back to top ↑</a></div>
+  </footer>
 </body>
 </html>
