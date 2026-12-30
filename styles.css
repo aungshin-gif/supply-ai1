@@ -549,9 +549,18 @@ input::placeholder { color: var(--muted); }
   100% { transform: translateX(230%); }
 }
 
-.account-entry { margin-top: 1rem; }
+.account-entry { min-width: 0; }
+.account-steps { margin: 0 0 .7rem; padding-inline-start: 1.3rem; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.account-steps li { padding-block: .15rem; overflow-wrap: anywhere; }
+.account-steps li::marker { color: var(--accent-dark); font-weight: 800; }
+.account-alert { margin-bottom: .7rem; padding: .5rem .65rem; border-inline-start: 3px solid var(--print-action); background: var(--notice-tint); color: var(--notice); font-size: .84rem; line-height: 1.5; }
+#credential-input[aria-invalid="true"] { border-color: var(--error); }
+#credential-status:empty { display: none; }
+#credential-status[data-error] { color: var(--error); }
+.account-entry #consent-row { display: flex; margin-top: .7rem; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .88rem; font-weight: 650; line-height: 1.45; }
 .credential-methods { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; margin: 0 0 .8rem; padding: 0; border: 0; }
 .credential-methods legend { margin-bottom: .4rem; padding: 0; font-size: .86rem; font-weight: 700; }
 .account-entry .credential-methods label { display: flex; flex: 1 1 8rem; align-items: center; gap: .45rem; min-height: var(--control); padding: .3rem .65rem; border: 1px solid var(--print-ink); border-radius: var(--print-radius); font-size: .9rem; cursor: pointer; }
 .account-entry .credential-methods label:has(:checked) { background: var(--canvas-blue); box-shadow: 2px 2px 0 var(--print-ink); }
 #credential-status { color: var(--success); font-size: .85rem; font-weight: 700; }
+#account-summary:has(+ .account-entry:not([hidden])) { margin-bottom: 1rem; }
