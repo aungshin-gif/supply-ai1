@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-36">
+  <link rel="stylesheet" href="./styles.css?v=20261231-1">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-37"></script>
+  <script defer src="./app.js?v=20261231-1"></script>
 </head>
 <body id="home">
   <header class="site-header">
@@ -188,6 +188,10 @@
             <button class="secondary" type="button" data-demo-code="DEMO-REJECT" disabled>Try rejection · Grok <code>DEMO-REJECT</code></button>
           </div>
         </aside>
+        <aside class="demo-notice" id="mock-notice" hidden aria-label="Local mock codes">
+          <strong>Local mock mode</strong> <span>Fake codes and a simulated supplier only.</span>
+          <div class="demo-examples" id="mock-examples"></div>
+        </aside>
         <ol class="steps" id="steps" aria-label="Redemption steps">
           <li aria-current="step"><span>1</span> Product</li>
           <li><span>2</span> Check code</li>
@@ -240,6 +244,16 @@
             <div class="demo-session-actions">
               <button class="secondary" id="paste-sample" type="button">Load sample</button>
               <p id="demo-session-status" role="status"></p>
+            </div>
+          </section>
+          <section class="demo-session account-entry" id="account-entry" hidden aria-labelledby="credential-label">
+            <fieldset id="credential-methods" class="credential-methods" hidden><legend>Redemption method</legend></fieldset>
+            <label id="credential-label" for="credential-input"></label>
+            <p class="field-hint" id="credential-hint"></p>
+            <textarea id="credential-input" rows="5" autocomplete="off" spellcheck="false" aria-describedby="credential-hint"></textarea>
+            <div class="demo-session-actions">
+              <button class="secondary" id="load-mock-sample" type="button">Load sample</button>
+              <p id="credential-status" role="status"></p>
             </div>
           </section>
           <p class="field-hint verification-note" id="verification-only-note" hidden>Only the code was checked. Account eligibility is unverified. No account details are needed here. Track status for updates.</p>
