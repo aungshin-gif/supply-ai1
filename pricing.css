@@ -6,7 +6,8 @@
   border: 2px solid var(--print-ink); border-radius: var(--print-radius);
   background: var(--print-canvas); color: var(--print-ink); box-shadow: 5px 5px 0 var(--print-ink);
 }
-.pricing-back { display: inline-flex; align-items: center; min-height: 2.25rem; color: inherit; font-size: .87rem; font-weight: 700; text-decoration-thickness: .09em; text-underline-offset: .2em; }
+.pricing-back { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; color: inherit; font-size: .87rem; font-weight: 700; text-decoration-thickness: .09em; text-underline-offset: .2em; }
+.pricing-back .keycap { background: var(--print-surface); }
 .pricing-back:hover { text-decoration-thickness: .15em; }
 .pricing-heading h1 { margin-block: .16rem .55rem; font-size: clamp(2.25rem, 6.8vw, 4.65rem); font-weight: 800; }
 .pricing-heading p { font-size: .86rem; }
@@ -59,6 +60,9 @@
 .pricing-group h2::before { content: ""; width: .55rem; height: 1.15rem; background: var(--print-action); transform: skewX(-14deg); }
 .pricing-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.05rem; padding-inline-end: 5px; }
 .pricing-row { display: grid; grid-template-rows: auto auto 1fr; gap: .8rem; min-width: 0; padding: clamp(.8rem, 2vw, 1.15rem); }
+.pricing-row[data-brand="codex"] { background: #f4f0ff; }
+.pricing-row[data-brand="grok"] { background: var(--canvas-mint); }
+.pricing-row[data-brand="gemini"] { background: var(--canvas-blue); }
 .pricing-product { display: flex; align-items: flex-start; gap: .65rem; min-height: 2.85rem; }
 .pricing-product h3 { font-size: 1.02rem; font-weight: 750; line-height: 1.25; }
 .pricing-logo {
@@ -82,6 +86,15 @@
 .pricing-stock[data-stock="in-stock"] { background: var(--success-tint); color: var(--success); }
 .pricing-stock[data-stock="low-stock"] { background: var(--notice-tint); color: var(--notice); }
 .pricing-stock[data-stock="sold-out"] { background: var(--error-tint); color: var(--error); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pricing-heading, .pricing-toolbar, .pricing-meta, .pricing-catalog:not(:empty)) {
+    animation: page-arrival .42s cubic-bezier(.2,.72,.25,1) backwards;
+  }
+  .pricing-heading { animation-delay: 55ms; }
+  .pricing-toolbar { animation-delay: 110ms; }
+  .pricing-meta, .pricing-catalog { animation-delay: 165ms; }
+}
 
 @media (max-width: 640px) {
   .pricing-toolbar-options { justify-content: space-between; width: 100%; }

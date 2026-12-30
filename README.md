@@ -2,7 +2,7 @@
 
 The landing page shows activation products and links to redemption and status tracking. The customer frontend uses [GamePay Relay 1](https://github.com/aungshin-gif/gamepay-relay1) for code checks and processing once a live relay is available.
 
-For a live deployment, set the `api-origin` meta tag to the relay's HTTPS origin and allow the frontend origin with `FRONTEND_ORIGIN`. The relay catalog endpoint at `/api/v1/products` must return `{"mode":"live","products":[...]}` when code checking and redemption are available. The frontend displays the product information and reports that activation is unavailable while waiting for a live service.
+For a live deployment, set the `api-origin` meta tag to the relay's HTTPS origin and allow the frontend origin with `FRONTEND_ORIGIN`. The relay catalog endpoint at `/api/v1/products` must return `{"mode":"live","products":[...]}`. If it also returns `verificationOnly: true`, the site offers code checks and supplier status tracking. The frontend displays the product information and reports unavailability while waiting for a live service.
 
 To serve the frontend beside the relay during development, run `FRONTEND_DIR=../supply-ai1 node server.mjs` from the relay checkout and open `http://127.0.0.1:3000`.
 

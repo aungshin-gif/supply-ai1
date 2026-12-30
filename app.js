@@ -17,7 +17,7 @@ const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
 const configuredOrigin = find('meta[name="api-origin"]').content.trim();
 const origin = configuredOrigin || (location.hostname.endsWith('.github.io') ? '' : location.origin);
-const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
+const codeFormat = /^[A-Za-z0-9][A-Za-z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('en');
 const logos = new Map([
   ['ChatGPT', './logos/chatgpt.svg'],
@@ -48,6 +48,7 @@ let products = listedProducts;
 let loadingCatalog = false;
 let serviceAvailable = false;
 let catalogFailed = false;
+let verificationOnly = false;
 
 function formatDuration(months) {
   return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
@@ -108,10 +109,11 @@ function renderProducts() {
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const name = document.createElement('strong');
-    name.textContent = product.name;
+    name.textContent = verificationOnly ? product.category : product.name;
     const duration = document.createElement('span');
     duration.textContent = formatDuration(product.durationMonths);
-    meta.append(name, duration);
+    meta.append(name);
+    if (!verificationOnly) meta.append(duration);
     button.append(meta);
     button.addEventListener('click', () => pickProduct(product.id));
     return button;
@@ -140,6 +142,12 @@ async function loadProducts() {
       throw new Error('Invalid catalog');
     }
     products = body.products;
+    verificationOnly = body.verificationOnly === true;
+    input.autocapitalize = verificationOnly ? 'off' : 'characters';
+    redeem.hidden = verificationOnly;
+    find('#verification-only-note').hidden = !verificationOnly;
+    find('#track-verified-code').hidden = !verificationOnly;
+    find('#confirm-title').textContent = verificationOnly ? 'Review your code' : 'Review your redemption';
     if (!products.some(product => product.id === selectedProduct)) selectedProduct = '';
     serviceAvailable = true;
     renderProducts();
@@ -204,8 +212,10 @@ function updateRequirements(product) {
   find('#code-hint').textContent = view === 'status'
     ? 'Use the same code you entered to start redemption.'
     : 'Enter the code for the product you selected.';
-  find('#requirements-copy').textContent = visible ? `Have a redemption code for ${product.name} ready.` : '';
-  find('#requirements-note').textContent = productRequirements.get(product?.id) ?? 'Check account eligibility for your package.';
+  find('#requirements-copy').textContent = visible
+    ? `Have a redemption code for ${verificationOnly ? product.category : product.name} ready.` : '';
+  find('#requirements-note').textContent = verificationOnly ? 'Use the activation code registered for you.'
+    : productRequirements.get(product?.id) ?? 'Check account eligibility for your package.';
 }
 
 function resetFlow(keepCode = false) {
@@ -217,7 +227,8 @@ function resetFlow(keepCode = false) {
   input.removeAttribute('aria-invalid');
   const product = products.find(item => item.id === selectedProduct);
   productSelection.hidden = view !== 'redeem' || !product;
-  find('#selected-product').textContent = product?.name ?? '';
+  find('#selected-product').textContent = (verificationOnly ? product?.category : product?.name) ?? '';
+  if (verificationOnly && view === 'redeem') find('#page-description').textContent = 'Choose your product and check your code with the supplier.';
   updateRequirements(product);
   form.hidden = !serviceAvailable;
   showCodeEntry((view === 'status' && serviceAvailable) || (view === 'redeem' && Boolean(product)));
@@ -266,7 +277,7 @@ function validPackage(info) {
 }
 
 function packageSummary(info) {
-  return `${info.name} · ${formatDuration(info.durationMonths)}`;
+  return info.durationMonths ? `${info.name} · ${formatDuration(info.durationMonths)}` : info.name;
 }
 
 function showCodeIssue(heading, detail) {
@@ -289,10 +300,15 @@ function renderResponse(data, action) {
     showCodeIssue('This code belongs to a different product', 'Choose the matching product and check the code again.');
     return;
   }
-  if (!validPackage(data.package)) throw new Error('Invalid package');
+  if (data.status === 'supplier_unavailable') throw new Error('Supplier unavailable');
+  if (data.status === 'unavailable') {
+    showCodeIssue('Code unavailable', 'The supplier could not confirm that this code is available.');
+    return;
+  }
+  if (verificationOnly ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
 
   if (data.status === 'available' && action === 'check') {
-    const sessionVerified = data.sessionVerified === true;
+    const sessionVerified = !verificationOnly && data.sessionVerified === true;
     find('#session-verification').dataset.verified = String(sessionVerified);
     find('#session-verification-title').textContent = sessionVerified ? 'Session file confirmed' : 'Session file verification';
     find('#session-verification-status').textContent = sessionVerified
@@ -306,7 +322,8 @@ function renderResponse(data, action) {
     icon.hidden = !logo;
     if (logo) icon.src = logo;
     else icon.removeAttribute('src');
-    find('#package-duration').textContent = `${formatDuration(data.package.durationMonths)}`;
+    find('#confirmed-duration').hidden = !data.package.durationMonths;
+    find('#package-duration').textContent = data.package.durationMonths ? formatDuration(data.package.durationMonths) : '';
     showCodeEntry(false);
     confirmation.hidden = false;
     clearResult();
@@ -319,7 +336,11 @@ function renderResponse(data, action) {
     showActions({ canRestart: codeEntry.hidden });
     return;
   }
-  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || typeof data.reference !== 'string') {
+  if (data.status === 'action_required') {
+    showCodeIssue('Supplier action required', 'Contact support for help with this redemption.');
+    return;
+  }
+  if (!['processing', 'succeeded', 'rejected'].includes(data.status) || (!verificationOnly && typeof data.reference !== 'string')) {
     throw new Error('Unexpected status');
   }
 
@@ -335,12 +356,12 @@ function renderResponse(data, action) {
   } else {
     showResult('Processing', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
-    pollTimer = setTimeout(() => run('status'), 1200);
+    if (!verificationOnly) pollTimer = setTimeout(() => run('status'), 1200);
   }
 }
 
 async function run(action) {
-  if (!serviceAvailable || busy || !code) return;
+  if (!serviceAvailable || busy || !code || (verificationOnly && action === 'redeem')) return;
   clearTimeout(pollTimer);
   const current = generation;
   request = new AbortController();
@@ -388,7 +409,8 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!serviceAvailable || busy) return;
 
-  const value = input.value.trim().toUpperCase();
+  const entered = input.value.trim();
+  const value = verificationOnly ? entered : entered.toUpperCase();
   if (!codeFormat.test(value)) {
     input.setAttribute('aria-invalid', 'true');
     showResult('Enter a valid code', 'Use 3 to 64 letters, numbers, or hyphens. Start with a letter or number.', 'notice');
