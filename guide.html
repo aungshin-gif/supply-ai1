@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Learn how to check a ChatGPT activation code and track its supplier status on Gamepay VOL2.">
+  <meta name="description" content="See what you need to redeem ChatGPT, Grok and Gemini codes on Gamepay VOL2.">
   <title>Product guides | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-32">
+  <link rel="stylesheet" href="./styles.css?v=20261231-3">
   <script defer src="./interaction.js?v=20261230-32"></script>
 </head>
 <body>
@@ -27,39 +27,70 @@
     </section>
     <nav class="guide-nav key-actions" aria-label="Products">
       <a class="secondary" href="#chatgpt"><img class="guide-logo brand-lockup" src="./logos/chatgpt.svg" width="84" height="23" alt="ChatGPT"></a>
-      <button class="secondary" type="button" aria-label="Grok guide locked" disabled><img class="guide-logo" src="./logos/grok.svg" width="20" height="20" alt="">Grok <span class="guide-lock" aria-hidden="true">🔒</span></button>
-      <button class="secondary" type="button" aria-label="Gemini guide locked" disabled><img class="guide-logo" src="./logos/gemini.png" width="20" height="20" alt="">Gemini <span class="guide-lock" aria-hidden="true">🔒</span></button>
+      <a class="secondary" href="#grok"><img class="guide-logo" src="./logos/grok.svg" width="20" height="20" alt="">Grok</a>
+      <a class="secondary" href="#gemini"><img class="guide-logo" src="./logos/gemini.png" width="20" height="20" alt="">Gemini</a>
     </nav>
     <section id="chatgpt" class="guide-sheet brutal-panel paper-panel" aria-labelledby="chatgpt-title">
       <h2 id="chatgpt-title">ChatGPT</h2>
-      <p>Use the activation code issued for your ChatGPT plan. Check the plan's account and region requirements with the seller.</p>
+      <p>You need your ChatGPT activation code and either your <strong>session JSON</strong> or your <strong>account ID</strong>. After you check your code, the page shows which one it uses.</p>
       <ol class="guide-steps">
         <li>
           <strong>Review your ChatGPT plan</strong>
-          <p>In ChatGPT, open <strong>Settings</strong> and check your current subscription plan.</p>
+          <p>In ChatGPT, open <strong>Settings</strong> and check your current subscription plan. Some plans need a personal Free account or a specific region, so check your order first.</p>
           <div class="guide-homepage key-actions">
             <code id="chatgpt-homepage">https://chatgpt.com/</code>
             <button class="secondary" id="copy-chatgpt-homepage" type="button" aria-describedby="chatgpt-homepage" hidden>Copy link</button>
             <p class="copy-status" id="chatgpt-copy-status" role="status"></p>
           </div>
         </li>
-        <li><strong>Start redemption</strong><p>Read the warning, then continue and choose ChatGPT.</p></li>
-        <li><strong>Check your activation code</strong><p>Enter your registered activation code and select Check code. Review the plan returned by the supplier.</p></li>
-        <li><strong>Look up the result</strong><p>Use the same code under Track status to see the latest supplier update.</p></li>
+        <li><strong>Check your activation code</strong><p>Start redemption, read the warning, choose ChatGPT and enter your code. Make sure the plan shown matches your order.</p></li>
+        <li><strong>Open your session page</strong><p>Sign in at chatgpt.com with the account that will receive the plan. In the same browser, open <a href="https://chatgpt.com/api/auth/session" target="_blank" rel="noopener noreferrer">chatgpt.com/api/auth/session</a>.</p></li>
+        <li><strong>If the page asks for session JSON</strong><p>Copy all of the text on the session page and paste it into the box. Check that the account email shown below the box is yours.</p></li>
+        <li><strong>If the page offers account ID</strong><p>Find the <strong>account</strong> section in that text and copy only the 36-character value of its <strong>id</strong>, without the quotes. The <strong>user</strong> id that starts with <code>user-</code> will not work. The account ID shares less than the full session. This method does not check your current plan and replaces it.</p></li>
+        <li><strong>Give permission and confirm</strong><p>Tick the permission box and select Confirm redemption once. Stay signed in to ChatGPT until it finishes.</p></li>
+        <li><strong>After it finishes</strong><p>If you used session JSON, sign out of all sessions in ChatGPT settings. You can look up the result anytime under <a href="./#status">Track status</a>.</p></li>
       </ol>
+      <p class="account-alert">Session JSON gives access to your ChatGPT account. Paste it only on the redemption page, and never share your password.</p>
       <div class="actions key-actions">
         <a class="primary" href="./#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
         <a class="secondary" href="./pricing.html">Stocks &amp; pricing <span class="keycap" aria-hidden="true">↗</span></a>
       </div>
     </section>
-    <div class="guide-upcoming">
-      <section id="grok" class="guide-sheet brutal-panel paper-panel" aria-labelledby="grok-title">
-        <h2 id="grok-title">Grok</h2><p>Guide coming soon.</p>
-      </section>
-      <section id="gemini" class="guide-sheet brutal-panel paper-panel" aria-labelledby="gemini-title">
-        <h2 id="gemini-title">Gemini</h2><p>Guide coming soon.</p>
-      </section>
-    </div>
+    <section id="grok" class="guide-sheet brutal-panel paper-panel" aria-labelledby="grok-title">
+      <h2 id="grok-title">Grok</h2>
+      <p>You need your Grok activation code and the <strong>sso</strong> cookie value from grok.com. Use a computer browser, because phone browsers usually hide cookies.</p>
+      <ol class="guide-steps">
+        <li><strong>Review your Grok plan</strong><p>Check that your Grok account is eligible for the tier on your order.</p></li>
+        <li><strong>Check your activation code</strong><p>Start redemption, read the warning, choose Grok and enter your code. Make sure the plan shown matches your order.</p></li>
+        <li><strong>Sign in to Grok</strong><p>Open <a href="https://grok.com/" target="_blank" rel="noopener noreferrer">grok.com</a> in another tab and sign in with the account that will receive the plan.</p></li>
+        <li><strong>Find the sso cookie</strong><p>Press <strong>F12</strong> (or <strong>Cmd + Option + I</strong> on a Mac) to open developer tools. Choose <strong>Application</strong> in Chrome or Edge, or <strong>Storage</strong> in Firefox. Open <strong>Cookies</strong>, select grok.com and find <strong>sso</strong>.</p></li>
+        <li><strong>Copy the value</strong><p>Copy only the value of <strong>sso</strong>. It starts with <code>eyJ</code>. Paste it into the box on the redemption page.</p></li>
+        <li><strong>Give permission and confirm</strong><p>Tick the permission box and select Confirm redemption once. Stay signed in to Grok until it finishes.</p></li>
+        <li><strong>After it finishes</strong><p>Sign out of all sessions in your Grok settings. You can look up the result anytime under <a href="./#status">Track status</a>.</p></li>
+      </ol>
+      <p class="account-alert">The sso value gives access to your Grok account. Paste it only on the redemption page, and never share your password.</p>
+      <div class="actions key-actions">
+        <a class="primary" href="./#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+        <a class="secondary" href="./pricing.html">Stocks &amp; pricing <span class="keycap" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section id="gemini" class="guide-sheet brutal-panel paper-panel" aria-labelledby="gemini-title">
+      <h2 id="gemini-title">Gemini</h2>
+      <p>You need your Gemini activation code and your <strong>Google session</strong>, either as exported <code>google-session/v1</code> JSON or as cookie text that includes <code>__Secure-1PSID</code> or <code>__Secure-3PSID</code>.</p>
+      <ol class="guide-steps">
+        <li><strong>Review your Google account</strong><p>Use a personal Google account. Its region must suit the plan on your order. An existing Google payment profile, an App Store subscription, or family group and age limits can stop activation. Ask your seller before buying if any of these apply.</p></li>
+        <li><strong>Check your activation code</strong><p>Start redemption, read the warning, choose Gemini and enter your code. Make sure the plan shown matches your order.</p></li>
+        <li><strong>Sign in to one account</strong><p>Open a private window and sign in only to the Google account that will receive the plan. Then open <a href="https://one.google.com/" target="_blank" rel="noopener noreferrer">one.google.com</a> or <a href="https://play.google.com/" target="_blank" rel="noopener noreferrer">play.google.com</a>.</p></li>
+        <li><strong>Get your Google session</strong><p>Export the <code>google-session/v1</code> JSON, or copy the cookie text. If you are not sure how, ask your seller for the export steps.</p></li>
+        <li><strong>Give permission and confirm</strong><p>Paste the session into the box, tick the permission box and select Confirm redemption once. Stay signed in until it finishes.</p></li>
+        <li><strong>After it finishes</strong><p>Check your Google Play subscriptions and turn off auto-renewal if it is still on. Then review your signed-in devices in your Google Account security settings and sign out of any you do not recognize.</p></li>
+      </ol>
+      <p class="account-alert">A Google session gives access to your whole Google account, including Gmail, Drive and Photos. Continue only if you accept that risk, and never share your password.</p>
+      <div class="actions key-actions">
+        <a class="primary" href="./#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+        <a class="secondary" href="./pricing.html">Stocks &amp; pricing <span class="keycap" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
   </main>
 </body>
 </html>
