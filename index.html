@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-32">
+  <link rel="stylesheet" href="./styles.css?v=20261230-33">
   <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./app.js?v=20261230-29"></script>
+  <script defer src="./app.js?v=20261230-33"></script>
 </head>
 <body>
   <header class="site-header">
@@ -80,9 +80,9 @@
       <a class="back-link" href="#home" data-back><span class="keycap" aria-hidden="true">←</span> Back</a>
       <div class="notice-sheet brutal-panel paper-panel">
         <h1 id="warning-title" tabindex="-1">Before you redeem</h1>
-        <p class="intro-copy">Verify your activation code and track its supplier status.</p>
+        <p class="intro-copy" id="warning-description">Verify your activation code and track its supplier status.</p>
         <dl class="warning-list">
-          <div><dt>Match the code to the product</dt><dd>Choose ChatGPT, Grok, or Gemini according to the code you received.</dd></div>
+          <div><dt>Match the code to the product</dt><dd>Choose the product listed on your activation code.</dd></div>
           <div><dt>Check your plan requirements</dt><dd>Account, subscription, and region requirements can vary by plan. Review them before activation.</dd></div>
           <div><dt>Keep account credentials private</dt><dd>Enter your activation code only. Keep passwords, account sessions, and payment details private.</dd></div>
         </dl>
@@ -99,11 +99,18 @@
     <div class="workspace" id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">
         <a class="back-link" id="workspace-back" href="#warning" data-back><span class="keycap" aria-hidden="true">←</span> Back</a>
-        <h1 id="page-title" tabindex="-1">Redeem your code</h1>
-        <p class="intro-copy" id="page-description">Choose your product, check your code, and confirm your redemption.</p>
+        <div class="redeem-heading">
+          <h1 id="page-title" tabindex="-1">Redeem your code</h1>
+          <p class="intro-copy" id="page-description">Choose your product and check your code with the supplier.</p>
+        </div>
       </section>
 
       <section class="panel paper-panel" aria-label="Redemption">
+        <aside class="demo-notice" data-demo-only hidden aria-label="Sample codes">
+          <strong>Demo mode</strong>
+          <span>ChatGPT <code>DEMO-1234</code></span>
+          <span>Grok <code>DEMO-REJECT</code></span>
+        </aside>
         <ol class="steps" id="steps" aria-label="Redemption steps">
           <li aria-current="step"><span>1</span> Product</li>
           <li><span>2</span> Check code</li>
@@ -140,19 +147,24 @@
               <h3 id="code-verification">Code confirmed</h3>
               <p>The code matches this package.</p>
             </section>
-            <section class="verification-box" id="session-verification" aria-labelledby="session-verification-title">
-              <h3 id="session-verification-title">Session file verification</h3>
-              <p id="session-verification-status">Verification unavailable.</p>
-            </section>
           </div>
           <dl class="details">
-            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" src="./logos/chatgpt.svg" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
+            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div id="confirmed-duration"><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
+          <section class="demo-session" data-demo-only hidden aria-labelledby="demo-session-label">
+            <label id="demo-session-label" for="demo-session">Demo session file</label>
+            <p class="field-hint" id="demo-session-hint">Use the built-in sample to continue the simulation.</p>
+            <textarea id="demo-session" rows="4" placeholder="Sample appears here" aria-describedby="demo-session-hint" readonly></textarea>
+            <div class="demo-session-actions">
+              <button class="secondary" id="paste-sample" type="button">Paste sample</button>
+              <p id="demo-session-status" role="status"></p>
+            </div>
+          </section>
           <p class="field-hint verification-note" id="verification-only-note" hidden>Code availability was verified. Track status to see the latest supplier result.</p>
           <div class="actions">
             <button type="button" class="secondary" id="back">Edit code</button>
-            <button type="button" class="primary" id="redeem">Confirm redemption</button>
+            <button type="button" class="primary" id="redeem" hidden disabled>Confirm redemption</button>
             <a class="primary" href="#status" id="track-verified-code" hidden>Track status</a>
           </div>
         </section>

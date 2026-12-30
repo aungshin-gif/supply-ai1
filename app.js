@@ -17,6 +17,10 @@ const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
 const warningAck = find('#warning-ack');
 const warningContinue = find('#warning-continue');
+const demoSession = find('#demo-session');
+const pasteSample = find('#paste-sample');
+const sessionStatus = find('#demo-session-status');
+const demoMode = new URLSearchParams(location.search).get('demo') === '1';
 const apiConfig = find('meta[name="api-origin"]');
 const configuredOrigin = !apiConfig.dataset.siteOrigin || apiConfig.dataset.siteOrigin === location.origin
   ? apiConfig.content.trim() : '';
@@ -24,7 +28,7 @@ const origin = configuredOrigin || (location.hostname.endsWith('.github.io') ? '
 const codeFormat = /^[A-Za-z0-9][A-Za-z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('en');
 const logos = new Map([
-  ['ChatGPT', './logos/chatgpt.svg'],
+  ['ChatGPT', './logos/chatgpt.svg?v=20261230-33#mark'],
   ['Grok', './logos/grok.svg'],
   ['Gemini', './logos/gemini.png'],
 ]);
@@ -34,6 +38,13 @@ const listedProducts = Object.freeze([
   { id: 'grok-plus', category: 'Grok', name: 'Grok Plus', durationMonths: 1 },
   { id: 'gemini-ai-pro', category: 'Gemini', name: 'Google AI Pro', durationMonths: 1 },
 ]);
+
+const demoCodes = new Map([
+  ['DEMO-1234', { productId: 'chatgpt-plus', outcome: 'succeeded' }],
+  ['DEMO-REJECT', { productId: 'grok-plus', outcome: 'rejected' }],
+]);
+const demoRuns = new Map();
+const sampleSession = JSON.stringify({ mode: 'demo', account: 'sample-account' }, null, 2);
 
 const productRequirements = new Map([
   ['chatgpt-plus', 'Use the code issued for ChatGPT Plus on an eligible personal ChatGPT account.'],
@@ -59,7 +70,32 @@ function formatDuration(months) {
   return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
 }
 
+function demoResponse(action, body) {
+  if (action === 'products') {
+    const productIds = new Set([...demoCodes.values()].map(({ productId }) => productId));
+    return { mode: 'demo', products: listedProducts.filter(({ id }) => productIds.has(id)) };
+  }
+
+  const fixture = demoCodes.get(body.code);
+  if (!fixture) return { status: 'not_found' };
+  if (action !== 'status' && body.productId !== fixture.productId) return { status: 'product_mismatch' };
+
+  const product = listedProducts.find(({ id }) => id === fixture.productId);
+  if (action === 'redeem' && !demoRuns.has(body.code)) {
+    demoRuns.set(body.code, { reference: `DEMO-${crypto.randomUUID()}`, completeAt: Date.now() + 2000 });
+  }
+  const run = demoRuns.get(body.code);
+  if (!run) return { status: 'available', package: product };
+  return {
+    status: Date.now() < run.completeAt ? 'processing' : fixture.outcome,
+    package: product,
+    reference: run.reference,
+  };
+}
+
 async function requestData(action, { body, signal }) {
+  if (demoMode) return demoResponse(action, body);
+
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (signal?.aborted) cancel();
@@ -104,7 +140,6 @@ function renderProducts() {
     if (source) {
       const icon = document.createElement('img');
       icon.className = 'product-logo';
-      icon.classList.toggle('brand-lockup', product.category === 'ChatGPT');
       icon.src = source;
       icon.alt = '';
       icon.width = 32;
@@ -135,13 +170,13 @@ function showAvailability() {
 }
 
 async function loadProducts() {
-  if (loadingCatalog || serviceAvailable || !origin) return;
+  if (loadingCatalog || serviceAvailable || (!demoMode && !origin)) return;
   loadingCatalog = true;
   catalogFailed = false;
   showAvailability();
   try {
     const body = await requestData('products', {});
-    if (body.mode !== 'live') return;
+    if (body.mode !== (demoMode ? 'demo' : 'live')) throw new Error('Unexpected catalog mode');
     if (!Array.isArray(body.products) || body.products.length === 0
         || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
       throw new Error('Invalid catalog');
@@ -149,7 +184,7 @@ async function loadProducts() {
     products = body.products;
     verificationOnly = body.verificationOnly === true;
     input.autocapitalize = verificationOnly ? 'off' : 'characters';
-    redeem.hidden = verificationOnly;
+    redeem.hidden = !demoMode;
     find('#verification-only-note').hidden = !verificationOnly;
     find('#track-verified-code').hidden = !verificationOnly;
     find('#confirm-title').textContent = verificationOnly ? 'Review your code' : 'Review your redemption';
@@ -176,7 +211,8 @@ function setStep(step) {
 
 function setBusy(value) {
   busy = value;
-  for (const control of [submit, redeem, refresh, changeProduct]) control.disabled = value;
+  for (const control of [submit, refresh, changeProduct]) control.disabled = value;
+  redeem.disabled = value || !demoMode || demoSession.value !== sampleSession;
   for (const control of find('#products').children) control.disabled = value || !serviceAvailable;
   input.readOnly = value;
 }
@@ -233,12 +269,13 @@ function resetFlow(keepCode = false) {
   const product = products.find(item => item.id === selectedProduct);
   productSelection.hidden = view !== 'redeem' || !product;
   find('#selected-product').textContent = (verificationOnly ? product?.category : product?.name) ?? '';
-  if (verificationOnly && view === 'redeem') find('#page-description').textContent = 'Choose your product and check your code with the supplier.';
   updateRequirements(product);
   form.hidden = !serviceAvailable;
   showCodeEntry((view === 'status' && serviceAvailable) || (view === 'redeem' && Boolean(product)));
   find('#steps').hidden = view !== 'redeem' || !serviceAvailable;
   confirmation.hidden = true;
+  demoSession.value = '';
+  sessionStatus.textContent = '';
   clearResult();
   setStep(product ? 2 : 1);
   setBusy(false);
@@ -276,7 +313,7 @@ function showView() {
   find('#page-title').textContent = statusView ? 'Track your redemption' : 'Redeem your code';
   find('#page-description').textContent = statusView
     ? 'Enter your redemption code to see the latest status and reference.'
-    : 'Choose your product and check your code before confirming.';
+    : demoMode ? 'Choose a product and try a sample code.' : 'Choose your product and check your code with the supplier.';
   submit.textContent = statusView ? 'Check status' : 'Check code';
   resetFlow(Boolean(previous));
   showAvailability();
@@ -328,17 +365,10 @@ function renderResponse(data, action) {
   if (verificationOnly ? typeof data.package?.name !== 'string' : !validPackage(data.package)) throw new Error('Invalid package');
 
   if (data.status === 'available' && action === 'check') {
-    const sessionVerified = !verificationOnly && data.sessionVerified === true;
-    find('#session-verification').dataset.verified = String(sessionVerified);
-    find('#session-verification-title').textContent = sessionVerified ? 'Session file confirmed' : 'Session file verification';
-    find('#session-verification-status').textContent = sessionVerified
-      ? 'Verified by the redemption service.'
-      : 'Verification unavailable.';
     find('#package-name').textContent = data.package.name;
     const icon = find('#package-logo');
     const category = products.find(p => p.id === selectedProduct)?.category;
     const logo = logos.get(category);
-    icon.classList.toggle('brand-lockup', category === 'ChatGPT');
     icon.hidden = !logo;
     if (logo) icon.src = logo;
     else icon.removeAttribute('src');
@@ -371,7 +401,8 @@ function renderResponse(data, action) {
     showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
     showActions({ canRestart: true });
   } else if (data.status === 'rejected') {
-    showResult('Redemption rejected', 'The provider declined this redemption. Check the details before trying again.', 'rejected', data.reference);
+    showResult('Redemption rejected', demoMode ? 'This sample code simulates a rejected redemption.'
+      : 'The provider declined this redemption. Check the details before trying again.', 'rejected', data.reference);
     showActions({ canRestart: true });
   } else {
     showResult('Processing', packageSummary(data.package), 'pending', data.reference);
@@ -381,7 +412,8 @@ function renderResponse(data, action) {
 }
 
 async function run(action) {
-  if (!serviceAvailable || busy || !code || (verificationOnly && action === 'redeem')) return;
+  if (!serviceAvailable || busy || !code) return;
+  if (action === 'redeem' && (!demoMode || confirmation.hidden || demoSession.value !== sampleSession)) return;
   clearTimeout(pollTimer);
   const current = generation;
   request = new AbortController();
@@ -472,6 +504,12 @@ copyReference.addEventListener('click', async () => {
     copyNotice.textContent = 'Reference selected. Copy it using your device.';
   }
 });
+pasteSample.addEventListener('click', () => {
+  if (!demoMode || confirmation.hidden) return;
+  demoSession.value = sampleSession;
+  sessionStatus.textContent = 'Sample session confirmed.';
+  redeem.disabled = false;
+});
 redeem.addEventListener('click', () => run('redeem'));
 refresh.addEventListener('click', () => run('status'));
 startOver.addEventListener('click', () => {
@@ -487,5 +525,7 @@ find('#warning-form').addEventListener('submit', (event) => {
 });
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
+for (const element of document.querySelectorAll('[data-demo-only]')) element.hidden = !demoMode;
+if (demoMode) find('#warning-description').textContent = 'Demo mode uses sample codes and simulates the redemption result.';
 renderProducts();
 showView();
