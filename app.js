@@ -292,6 +292,12 @@ function renderResponse(data, action) {
   if (!validPackage(data.package)) throw new Error('Invalid package');
 
   if (data.status === 'available' && action === 'check') {
+    const sessionVerified = data.sessionVerified === true;
+    find('#session-verification').dataset.verified = String(sessionVerified);
+    find('#session-verification-title').textContent = sessionVerified ? 'Session file confirmed' : 'Session file verification';
+    find('#session-verification-status').textContent = sessionVerified
+      ? 'Verified by the redemption service.'
+      : 'Verification unavailable.';
     find('#package-name').textContent = data.package.name;
     const icon = find('#package-logo');
     const category = products.find(p => p.id === selectedProduct)?.category;

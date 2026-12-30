@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Compare available ChatGPT, Codex, Grok and Gemini plans with prices in your preferred currency.">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-22">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-22">
+  <link rel="stylesheet" href="./styles.css?v=20261230-23">
+  <link rel="stylesheet" href="./pricing.css?v=20261230-23">
   <script defer src="./pricing.js?v=20261230-21"></script>
 </head>
 <body class="pricing-page">
@@ -27,10 +27,10 @@
         <h1 id="pricing-title">Stocks &amp; pricing</h1>
         <p id="stock-date"></p>
       </div>
-      <a class="secondary pricing-start" href="./#redeem">Start redemption</a>
+      <a class="primary pricing-start" href="./#redeem">Start redemption</a>
     </section>
-    <section class="pricing-toolbar paper-stack" aria-label="Catalog filters" hidden>
-      <div class="paper-sheet">
+    <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
+      <div class="pricing-tools">
         <div class="pricing-filters" role="group" aria-label="Product categories">
           <button type="button" data-brand="all" aria-label="All products" aria-pressed="true">All</button>
           <button type="button" data-brand="chatgpt" aria-pressed="false">ChatGPT</button>
@@ -69,15 +69,14 @@
       </section>
     </template>
     <template id="pricing-row">
-      <article class="pricing-row">
-        <span class="pricing-logo"><img src="./logos/chatgpt.svg" alt="" decoding="async"></span>
-        <div class="pricing-product">
-          <h3></h3>
-          <p class="pricing-variant"></p>
-          <p class="pricing-product-detail"></p>
-        </div>
+      <article class="pricing-row brutal-panel">
+        <header class="pricing-product">
+          <span class="pricing-logo"><img src="./logos/chatgpt.svg" alt="" decoding="async"></span>
+          <div><h3></h3><p class="pricing-variant"></p></div>
+        </header>
+        <p class="pricing-price"></p>
         <div class="pricing-offer">
-          <p class="pricing-price"></p>
+          <p class="pricing-product-detail"></p>
           <span class="pricing-stock"></span>
         </div>
       </article>

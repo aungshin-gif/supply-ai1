@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-22">
-  <script defer src="./app.js?v=20261230-21"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-23">
+  <script defer src="./app.js?v=20261230-23"></script>
 </head>
 <body>
   <header class="site-header">
@@ -33,8 +33,8 @@
             <a class="secondary" href="./pricing.html">Stocks &amp; pricing</a>
           </div>
         </div>
-        <aside class="hero-products paper-stack" aria-labelledby="home-products-title">
-          <div class="paper-sheet">
+        <aside class="hero-products" aria-labelledby="home-products-title">
+          <div class="brutal-panel">
             <h2 id="home-products-title">Activation products</h2>
             <ul>
               <li><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="100" height="28" alt="ChatGPT"></li>
@@ -112,6 +112,16 @@
         </div>
         <section id="confirmation" hidden aria-labelledby="confirm-title">
           <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
+          <div class="verification-list">
+            <section class="verification-box" data-verified="true" aria-labelledby="code-verification">
+              <h3 id="code-verification">Code confirmed</h3>
+              <p>The code matches this package.</p>
+            </section>
+            <section class="verification-box" id="session-verification" aria-labelledby="session-verification-title">
+              <h3 id="session-verification-title">Session file verification</h3>
+              <p id="session-verification-status">Verification unavailable.</p>
+            </section>
+          </div>
           <dl class="details">
             <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" src="./logos/chatgpt.svg" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div><dt>Duration</dt><dd id="package-duration"></dd></div>
@@ -123,7 +133,10 @@
         </section>
         <div id="result" class="result" tabindex="-1" hidden>
           <div class="result-summary">
-            <span class="result-indicator" aria-hidden="true"></span>
+            <span class="result-indicator" aria-hidden="true">
+              <span class="result-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="result-medal"></span>
+            </span>
             <div role="status" aria-atomic="true">
               <p id="result-title"></p>
               <p id="result-copy"></p>
