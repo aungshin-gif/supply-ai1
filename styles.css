@@ -74,8 +74,21 @@ h3 { font-size: 1rem; font-weight: 700; }
 .site-header { border-bottom: 1px solid var(--line); background: var(--white); }
 .header-inner { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 4.15rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; font-size: 1.16rem; font-weight: 760; letter-spacing: -.045em; white-space: nowrap; }
-.brand-mark { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: .45rem; background: var(--accent); color: var(--white); font-size: 1.13rem; }
-.brand-version { margin-inline-start: .09rem; color: var(--muted); font-size: .66em; font-weight: 700; letter-spacing: 0; }
+.brand-mark {
+  display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem;
+  border: 1px solid #2945b2; border-radius: .78rem;
+  background: radial-gradient(ellipse at 26% 5%, #ffffff4f, transparent 64%), linear-gradient(150deg, #4266ef, #2647cc 56%, #142d93);
+  color: var(--white); font-size: 1.45rem; font-weight: 800; line-height: 1; letter-spacing: -.035em;
+  text-shadow: 0 .09em 0 #142e87, 0 .14em .18em #0b1e5870;
+  box-shadow: inset 1px 2px 5px #ffffff6e, inset -2px -3px 6px #10236fa8,
+    0 2px 0 #182e82, 3px 5px 9px #25397740, -2px -2px 5px #fff;
+}
+.brand-version {
+  display: inline-block; margin-inline-start: .15rem; padding: .07rem .32rem;
+  border: 1px solid #e2e7f4; border-radius: .35rem; background: #f0f3fb;
+  color: #334773; font-size: .65em; font-weight: 800; letter-spacing: .02em;
+  box-shadow: inset 1px 1px 3px #dbe1f1;
+}
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .65rem; }
 nav a { display: inline-flex; align-items: center; min-height: var(--control); color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 650; }
 .site-header nav a { padding-inline: .8rem; border: 1px solid var(--line); border-radius: .45rem; white-space: nowrap; }
@@ -109,9 +122,8 @@ nav a:is(:hover, [aria-current]) { color: var(--accent-dark); }
   background: var(--white); color: var(--print-ink);
   box-shadow: 2px 2px 0 var(--print-ink); font-size: .87rem; font-weight: 730; text-decoration: none;
 }
-.back-link:not(:disabled):hover { background: var(--print-canvas); }
-.back-link:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
-.back-link:disabled { opacity: .55; box-shadow: none; cursor: default; }
+.back-link:hover { background: var(--print-canvas); }
+.back-link:active { transform: translate(2px, 2px); box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
   :is(a, button, summary):active { filter: brightness(1.1) drop-shadow(0 0 5px #eea915a0); }
 }
@@ -209,7 +221,9 @@ nav a:is(:hover, [aria-current]) { color: var(--accent-dark); }
 .guide-shell { width: min(calc(100% - 2 * var(--gutter)), 54rem); }
 .guide-shell .intro-copy { max-width: none; }
 .guide-nav { gap: .55rem; margin-block: 1.12rem 1.6rem; padding: 0 4px 4px 0; }
-.guide-nav a { display: inline-flex; gap: .42rem; padding-inline: .65rem; }
+.guide-nav :is(a, button) { display: inline-flex; gap: .42rem; padding-inline: .65rem; }
+.guide-nav .secondary:disabled { color: #4e4942; background: #f0eee8; border-color: #918a7e; box-shadow: none; opacity: 1; }
+.guide-lock { display: inline-block; flex: none; font-size: .78rem; }
 .guide-logo { flex: none; display: block; object-fit: contain; }
 .guide-logo.brand-lockup { width: 5.25rem; object-position: left center; }
 .guide-sheet { scroll-margin-top: 1rem; margin-block-end: 1rem; }
@@ -351,6 +365,10 @@ input[aria-invalid="true"] { border-color: var(--error); }
   :is(.hero-copy, .workspace .intro) { animation-delay: 55ms; }
   :is(.hero-products, .workspace .panel, .notice-sheet, .guide-sheet, .pricing-heading) { animation-delay: 90ms; }
   .site-info { animation-delay: 170ms; }
+  body:has(#landing:not([hidden])) .site-header { animation-duration: .65s; }
+  #landing :is(.hero-copy, .site-info) { animation-duration: .76s; }
+  #landing :is(.hero-products, .overview li) { animation-duration: .88s; }
+  #landing .hero-products { animation-delay: 150ms; }
   :is(a, button):active :is(.hero-logo, .guide-logo, .product-logo) { scale: .94; }
   :is(button, a.primary, a.secondary, .back-link, summary):active { scale: .97; }
   .result[data-tone="pending"] .result-cube { animation: cube-turn 1.25s linear 3; }
