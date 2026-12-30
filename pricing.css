@@ -9,10 +9,11 @@
   box-shadow: inset 0 0 0 3px #fff9e7ae, 0 5px 0 #d8c4a4, 0 13px 27px #60534720;
 }
 .pricing-heading::after {
-  content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(32%, 19rem);
-  background: url("./art/iris.webp") center 36% / cover;
-  mask-image: linear-gradient(90deg, transparent, #000 88%);
-  opacity: .45; pointer-events: none;
+  content: ""; position: absolute; z-index: -1; inset: -42% -8% -58% auto; width: min(48%, 29rem);
+  background: repeating-radial-gradient(ellipse at 84% 35%, transparent 0 17px, #967eb44f 18px 19px, transparent 20px 33px), var(--foil);
+  transform: rotate(-23deg);
+  mask-image: linear-gradient(92deg, transparent, #000 81%);
+  opacity: .74; pointer-events: none;
 }
 .pricing-heading h1 { margin: 0; font-size: clamp(2.65rem, 6.7vw, 5.75rem); }
 .pricing-heading p { margin: .55rem 0 0; color: var(--muted); font-size: .88rem; }
@@ -115,7 +116,7 @@
 .pricing-stock[data-stock="sold-out"] { background: #f8e6e0; color: #7d3a30; }
 
 @media (max-width: 560px) {
-  .pricing-heading::after { opacity: .18; width: 60%; }
+  .pricing-heading::after { opacity: .34; width: 64%; }
   .pricing-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
