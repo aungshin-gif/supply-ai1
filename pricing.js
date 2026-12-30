@@ -1,5 +1,6 @@
 const brands = new Map([
   ['chatgpt', { name: 'ChatGPT', logo: 'chatgpt.svg' }],
+  ['codex', { name: 'Codex', logo: 'codex.svg' }],
   ['grok', { name: 'Grok', logo: 'grok.svg' }],
   ['gemini', { name: 'Gemini', logo: 'gemini.png' }],
 ]);
@@ -46,7 +47,7 @@ function priceValues(node, yuan) {
     const term = document.createElement('dt');
     const value = document.createElement('dd');
     term.textContent = label;
-    value.textContent = Number.isFinite(yuan) && Number.isFinite(multipliers[code])
+    value.textContent = Number.isFinite(multipliers[code])
       ? money.get(code).format(yuan * multipliers[code]) : '—';
     cell.append(term, value);
     return cell;
@@ -70,10 +71,13 @@ function renderCard(product, sku) {
   stock.dataset.stock = sku.stock;
   stock.textContent = isAvailable(sku) && Number.isSafeInteger(sku.quantity)
     ? `${number.format(sku.quantity)} left` : stockLabels.get(sku.stock);
-  const amount = data.retailCnyBySku[sku.sku];
-  const yuan = Number.isFinite(amount) && amount >= 0 ? amount : null;
-  row.querySelector('.pricing-pending').hidden = yuan !== null;
-  priceValues(row.querySelector('.pricing-values'), yuan);
+  const yuan = data.retailCnyBySku[sku.sku];
+  if (Number.isFinite(yuan) && yuan >= 0) {
+    const values = row.querySelector('.pricing-values');
+    priceValues(values, yuan);
+    values.hidden = false;
+    row.querySelector('.pricing-pending').hidden = true;
+  }
   card.querySelector('.pricing-skus').append(row);
   return card;
 }

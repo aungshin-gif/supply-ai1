@@ -26,13 +26,15 @@
 .pricing-group + .pricing-group { margin-top: 1.95rem; }
 .pricing-group-heading { display: flex; gap: .55rem; align-items: center; margin: 0 0 .72rem; }
 .pricing-group-heading img { object-fit: contain; }
-.pricing-group[data-brand="chatgpt"] .pricing-group-heading img { width: 106px; }
-.pricing-group[data-brand="chatgpt"] .pricing-group-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pricing-group:is([data-brand="chatgpt"], [data-brand="codex"]) .pricing-group-heading img { width: 106px; }
+.pricing-group[data-brand="codex"] .pricing-group-heading img { height: 39px; }
+.pricing-group:is([data-brand="chatgpt"], [data-brand="codex"]) .pricing-group-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pricing-group-heading h2 { margin: 0; font-size: 1.28rem; }
 .pricing-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
 .pricing-card { min-width: 0; overflow: hidden; border: 2px solid var(--button-edge); border-radius: 13px; background: var(--surface); box-shadow: 3px 4px 0 var(--button-edge); }
 .pricing-card-title { min-height: 7.3rem; padding: .78rem .92rem; border-bottom: 1px solid var(--line); background: #f9f4e9; }
 .pricing-card[data-brand="chatgpt"] .pricing-card-title { background: #e9f4ea; }
+.pricing-card[data-brand="codex"] .pricing-card-title { background: #edeafc; }
 .pricing-card[data-brand="grok"] .pricing-card-title { background: #f1e6fa; }
 .pricing-card[data-brand="gemini"] .pricing-card-title { background: #e5effc; }
 .pricing-card h3 { margin: .45rem 0 .2rem; font-size: 1.12rem; }
@@ -42,11 +44,12 @@
 .pricing-card[data-tier="pro"] .pricing-tier { border-color: #5676a8; background: #e1edff; color: #294b82; }
 .pricing-card[data-tier="premium"] .pricing-tier { border-color: #9b6c3c; background: #ffedd2; color: #77491f; }
 .pricing-card[data-tier="ultra"] .pricing-tier { border-color: #8867aa; background: #f0e2ff; color: #633e88; }
+.pricing-card[data-tier="credits"] .pricing-tier { border-color: #72629c; background: #e4defa; color: #4f3d7e; }
 .pricing-sku { padding: .78rem .85rem .88rem; }
 .pricing-sku-head { display: flex; justify-content: space-between; align-items: start; gap: .45rem; }
 .pricing-sku-head h4 { margin: 0; font-size: .86rem; }
 .pricing-sku-id, .pricing-pending { color: var(--muted); font-size: .78rem; }
-.pricing-pending { display: inline-block; margin-top: .55rem; }
+.pricing-pending { margin: .65rem 0 0; }
 .pricing-stock { padding: .19rem .43rem; border-radius: 6px; background: #eee9df; color: #544c3f; font-size: .73rem; font-weight: 720; white-space: nowrap; }
 .pricing-stock[data-stock="in-stock"] { background: #e2f3e2; color: #2c5b3c; }
 .pricing-stock[data-stock="low-stock"] { background: #fff1d5; color: #704d1d; }

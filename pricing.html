@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
   <link rel="stylesheet" href="./styles.css?v=20261230-13">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-13">
-  <script defer src="./pricing.js?v=20261230-13"></script>
+  <link rel="stylesheet" href="./pricing.css?v=20261230-14">
+  <script defer src="./pricing.js?v=20261230-14"></script>
 </head>
 <body class="pricing-page">
   <header class="site-header">
@@ -33,6 +33,7 @@
       <div class="pricing-filters" role="group" aria-label="Product categories">
         <button type="button" data-brand="all" aria-pressed="true">All products</button>
         <button type="button" data-brand="chatgpt" aria-pressed="false"><img class="pricing-wordmark" src="./logos/chatgpt.svg" alt="ChatGPT" width="82" height="25"></button>
+        <button type="button" data-brand="codex" aria-pressed="false"><img class="pricing-wordmark" src="./logos/codex.svg" alt="Codex" width="82" height="31"></button>
         <button type="button" data-brand="grok" aria-pressed="false"><img src="./logos/grok.svg" alt="" width="23" height="23">Grok</button>
         <button type="button" data-brand="gemini" aria-pressed="false"><img src="./logos/gemini.png" alt="" width="23" height="23">Gemini</button>
       </div>
@@ -55,8 +56,8 @@
     <template id="pricing-sku">
       <section class="pricing-sku">
         <div class="pricing-sku-head"><div><h4></h4><span class="pricing-sku-id"></span></div><span class="pricing-stock"></span></div>
-        <span class="pricing-pending" hidden>Price pending</span>
-        <dl class="pricing-values"></dl>
+        <p class="pricing-pending">Retail price pending</p>
+        <dl class="pricing-values" hidden></dl>
       </section>
     </template>
   </main>
