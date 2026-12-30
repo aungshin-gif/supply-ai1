@@ -41,7 +41,7 @@ function usableExchange(value) {
 function showExchange() {
   const note = document.querySelector('#exchange-note');
   const fixedRate = `1 USD = ${number.format(mmkPerUsd)} MMK`;
-  note.textContent = exchange ? `Rates as of ${exchange.date} · ${fixedRate}` : fixedRate;
+  note.textContent = exchange ? `Rates as of ${exchange.date}. ${fixedRate}.` : fixedRate;
 }
 
 function renderPrice(node, yuan) {
@@ -56,26 +56,21 @@ function renderPrice(node, yuan) {
   }
 }
 
-function renderCard(product, sku, logo) {
-  const card = document.querySelector('#pricing-card').content.firstElementChild.cloneNode(true);
-  card.dataset.brand = product.brand;
-  card.dataset.tier = product.tier.toLowerCase();
-  card.querySelector('.pricing-card-logo img').src = logo;
-  card.querySelector('.pricing-tier').textContent = product.tier;
-  card.querySelector('h3').textContent = product.name;
-  card.querySelector('.pricing-card-detail').textContent = product.detail;
-  const row = document.querySelector('#pricing-sku').content.firstElementChild.cloneNode(true);
-  row.querySelector('h4').textContent = sku.label ?? `SKU ${sku.sku}`;
-  const id = row.querySelector('.pricing-sku-id');
-  id.hidden = !sku.label;
-  id.textContent = `SKU ${sku.sku}`;
+function renderRow(product, sku, logo) {
+  const row = document.querySelector('#pricing-row').content.firstElementChild.cloneNode(true);
+  row.dataset.brand = product.brand;
+  row.querySelector('.pricing-logo img').src = logo;
+  row.querySelector('h3').textContent = product.name;
+  const variant = row.querySelector('.pricing-variant');
+  variant.hidden = !sku.label;
+  variant.textContent = sku.label ?? '';
+  row.querySelector('.pricing-product-detail').textContent = `${product.detail} / SKU ${sku.sku}`;
   const stock = row.querySelector('.pricing-stock');
   stock.dataset.stock = sku.stock;
   stock.textContent = isAvailable(sku) && Number.isSafeInteger(sku.quantity)
     ? `${number.format(sku.quantity)} left` : stockLabels.get(sku.stock);
   renderPrice(row.querySelector('.pricing-price'), data.retailCnyBySku[sku.sku]);
-  card.querySelector('.pricing-skus').append(row);
-  return card;
+  return row;
 }
 
 function render() {
@@ -84,18 +79,16 @@ function render() {
   for (const [key, brand] of brands) {
     if (selectedBrand !== 'all' && selectedBrand !== key) continue;
     const logo = `./logos/${brand.logo}`;
-    const cards = data.products.filter(product => product.brand === key).flatMap(product => product.skus
-      .filter(sku => !stockToggle.checked || isAvailable(sku)).map(sku => renderCard(product, sku, logo)));
-    if (!cards.length) continue;
+    const rows = data.products.filter(product => product.brand === key).flatMap(product => product.skus
+      .filter(sku => !stockToggle.checked || isAvailable(sku)).map(sku => renderRow(product, sku, logo)));
+    if (!rows.length) continue;
     const group = document.querySelector('#pricing-group').content.firstElementChild.cloneNode(true);
     const title = group.querySelector('h2');
     title.id = `stock-${key}`;
     title.textContent = brand.name;
     group.setAttribute('aria-labelledby', title.id);
-    group.querySelector('img').src = logo;
-    group.dataset.brand = key;
-    group.querySelector('.pricing-cards').append(...cards);
-    total += cards.length;
+    group.querySelector('.pricing-rows').append(...rows);
+    total += rows.length;
     sections.push(group);
   }
   catalog.replaceChildren(...sections);
@@ -125,7 +118,7 @@ async function loadPricing() {
     document.querySelector('#stock-date').textContent = `Supplier stock checked ${dateTime.format(new Date(data.stockCheckedAt))} UTC`;
     showExchange();
     render();
-    document.querySelector('.pricing-currency-panel').hidden = false;
+    document.querySelector('#exchange-note').hidden = false;
     document.querySelector('.pricing-toolbar').hidden = false;
     refreshExchange();
   } catch {

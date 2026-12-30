@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="api-origin" content="">
   <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-20">
-  <script defer src="./app.js?v=20261230-18"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-21">
+  <script defer src="./app.js?v=20261230-21"></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,28 +26,21 @@
     <div id="landing">
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-copy">
-          <span class="foil-rule" aria-hidden="true"></span>
-          <h1 id="home-title" tabindex="-1">Redemption Site</h1>
-          <p class="intro-copy">Check your subscription code, confirm the package, and track your redemption in one place.</p>
+          <h1 id="home-title" tabindex="-1">Redeem your<br class="hero-break"> subscription</h1>
+          <p class="intro-copy">Check your code, confirm your package, and track your activation.</p>
           <div class="hero-actions">
-            <a class="primary hero-cta" href="#redeem">Start redemption <span aria-hidden="true">→</span></a>
-            <a class="pricing-teaser" href="./pricing.html">
-              <span class="pricing-teaser-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span>Stocks &amp; pricing</span>
-              <span class="pricing-teaser-arrow" aria-hidden="true">→</span>
-            </a>
+            <a class="primary" href="#redeem">Start redemption</a>
+            <a class="secondary" href="./pricing.html">Stocks &amp; pricing</a>
           </div>
         </div>
-        <div class="hero-visual">
-          <aside class="hero-products" aria-labelledby="home-products-title">
-            <h2 id="home-products-title">Activation products</h2>
-            <ul>
-              <li><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="100" height="28" alt="ChatGPT"></li>
-              <li><img class="hero-logo" src="./logos/grok.svg" width="28" height="28" alt=""><span>Grok</span></li>
-              <li><img class="hero-logo" src="./logos/gemini.png" width="28" height="28" alt=""><span>Gemini</span></li>
-            </ul>
-          </aside>
-        </div>
+        <aside class="hero-products paper-panel" aria-labelledby="home-products-title">
+          <h2 id="home-products-title">Activation products</h2>
+          <ul>
+            <li><img class="hero-logo brand-lockup" src="./logos/chatgpt.svg" width="100" height="28" alt="ChatGPT"></li>
+            <li><img class="hero-logo" src="./logos/grok.svg" width="24" height="24" alt=""><span>Grok</span></li>
+            <li><img class="hero-logo" src="./logos/gemini.png" width="24" height="24" alt=""><span>Gemini</span></li>
+          </ul>
+        </aside>
       </section>
 
       <div class="site-info">
@@ -80,12 +74,11 @@
 
     <div class="workspace" id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">
-        <span class="foil-rule" aria-hidden="true"></span>
         <h1 id="page-title" tabindex="-1">Redeem your code</h1>
         <p class="intro-copy" id="page-description">Choose your product, check your code, and confirm your redemption.</p>
       </section>
 
-      <section class="panel" aria-label="Redemption">
+      <section class="panel paper-panel" aria-label="Redemption">
         <ol class="steps" id="steps" aria-label="Redemption steps">
           <li aria-current="step"><span>1</span> Product</li>
           <li><span>2</span> Check code</li>
@@ -93,17 +86,18 @@
           <li><span>4</span> Status</li>
         </ol>
         <section id="catalog" aria-labelledby="catalog-title">
-          <h2 id="catalog-title">Choose your product</h2>
+          <h2 id="catalog-title" tabindex="-1">Choose your product</h2>
           <div id="products" class="products"></div>
         </section>
         <p id="service-notice" class="service-notice" role="status" hidden></p>
         <button id="catalog-retry" class="secondary" type="button" hidden>Try again</button>
         <div id="code-entry" class="code-entry" hidden>
+          <div id="product-selection" class="selection-bar" hidden>
+            <span id="selected-product"></span>
+            <button type="button" class="text-button" id="change-product">Change product</button>
+          </div>
           <form id="check-form" novalidate>
-            <div class="form-heading">
-              <label id="code-label" for="customer-code">Redemption code</label>
-              <span id="selected-product" class="selection" hidden></span>
-            </div>
+            <label id="code-label" for="customer-code">Redemption code</label>
             <input id="customer-code" name="code" type="text" placeholder="Enter your code" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-hint" required>
             <p class="field-hint" id="code-hint">Enter the code for the product you selected.</p>
             <button id="submit" class="primary" type="submit">Check code</button>
@@ -117,11 +111,11 @@
         <section id="confirmation" hidden aria-labelledby="confirm-title">
           <h2 id="confirm-title" tabindex="-1">Review your redemption</h2>
           <dl class="details">
-            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
+            <div><dt>Package</dt><dd><img id="package-logo" class="package-logo" src="./logos/chatgpt.svg" alt="" width="23" height="23" hidden><span id="package-name"></span></dd></div>
             <div><dt>Duration</dt><dd id="package-duration"></dd></div>
           </dl>
           <div class="actions">
-            <button type="button" class="back-key" id="back"><span class="back-key-arrow" aria-hidden="true">←</span> Edit code</button>
+            <button type="button" class="secondary" id="back">Edit code</button>
             <button type="button" class="primary" id="redeem">Confirm redemption</button>
           </div>
         </section>

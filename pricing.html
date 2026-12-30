@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Compare available ChatGPT, Codex, Grok and Gemini plans with prices in your preferred currency.">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-20">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-20">
-  <script defer src="./pricing.js?v=20261230-17"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-21">
+  <link rel="stylesheet" href="./pricing.css?v=20261230-21">
+  <script defer src="./pricing.js?v=20261230-21"></script>
 </head>
 <body class="pricing-page">
   <header class="site-header">
@@ -20,71 +21,64 @@
     </div>
   </header>
   <main class="shell pricing-shell">
-    <a class="back-key pricing-back" href="./"><span class="back-key-arrow" aria-hidden="true">←</span> Back to redemption</a>
     <section class="pricing-heading" aria-labelledby="pricing-title">
       <div>
-        <span class="foil-rule" aria-hidden="true"></span>
+        <a class="pricing-back" href="./">Back to redemption</a>
         <h1 id="pricing-title">Stocks &amp; pricing</h1>
         <p id="stock-date"></p>
       </div>
-      <a class="primary pricing-start" href="./#redeem">Start redemption <span aria-hidden="true">→</span></a>
-    </section>
-    <section class="pricing-currency-panel" aria-labelledby="currency-title" hidden>
-      <div>
-        <h2 id="currency-title">Currency</h2>
-        <p class="pricing-rate" id="exchange-note"></p>
-      </div>
-      <details class="pricing-currency-switch">
-        <summary>
-          <span class="sr-only">Switch currency, current</span>
-          <span class="pricing-currency-current">USD</span>
-          <span aria-hidden="true">⇄</span>
-        </summary>
-        <div class="pricing-currencies" role="group" aria-label="Choose currency">
-          <button type="button" data-currency="USD" aria-pressed="true"><strong>USD</strong><span>US dollar</span></button>
-          <button type="button" data-currency="MMK" aria-pressed="false"><strong>MMK</strong><span>Myanmar kyat</span></button>
-          <button type="button" data-currency="THB" aria-pressed="false"><strong>THB</strong><span>Thai baht</span></button>
-          <button type="button" data-currency="EUR" aria-pressed="false"><strong>EUR</strong><span>Euro</span></button>
-          <button type="button" data-currency="CNY" aria-pressed="false"><strong>CNY</strong><span>Chinese yuan</span></button>
-        </div>
-      </details>
+      <a class="secondary pricing-start" href="./#redeem">Start redemption</a>
     </section>
     <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
       <div class="pricing-filters" role="group" aria-label="Product categories">
-        <button type="button" data-brand="all" aria-pressed="true">All products</button>
-        <button type="button" data-brand="chatgpt" aria-pressed="false"><img class="pricing-wordmark" src="./logos/chatgpt.svg" alt="ChatGPT" width="82" height="25"></button>
-        <button type="button" data-brand="codex" aria-pressed="false"><img class="pricing-wordmark" src="./logos/codex.svg" alt="Codex" width="82" height="31"></button>
-        <button type="button" data-brand="grok" aria-pressed="false"><img src="./logos/grok.svg" alt="" width="23" height="23">Grok</button>
-        <button type="button" data-brand="gemini" aria-pressed="false"><img src="./logos/gemini.png" alt="" width="23" height="23">Gemini</button>
+        <button type="button" data-brand="all" aria-label="All products" aria-pressed="true">All</button>
+        <button type="button" data-brand="chatgpt" aria-pressed="false">ChatGPT</button>
+        <button type="button" data-brand="codex" aria-pressed="false">Codex</button>
+        <button type="button" data-brand="grok" aria-pressed="false">Grok</button>
+        <button type="button" data-brand="gemini" aria-pressed="false">Gemini</button>
       </div>
-      <label class="pricing-stock-toggle"><input id="in-stock-only" type="checkbox"> In stock only</label>
+      <div class="pricing-toolbar-options">
+        <label class="pricing-stock-toggle"><input id="in-stock-only" type="checkbox"> In stock only</label>
+        <details class="pricing-currency-switch">
+          <summary>
+            <span class="sr-only">Switch currency, current</span>
+            <span class="pricing-currency-current">USD</span>
+            <span class="currency-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="pricing-currencies" role="group" aria-label="Choose currency">
+            <button type="button" data-currency="USD" aria-pressed="true"><strong>USD</strong><span>US dollar</span></button>
+            <button type="button" data-currency="MMK" aria-pressed="false"><strong>MMK</strong><span>Myanmar kyat</span></button>
+            <button type="button" data-currency="THB" aria-pressed="false"><strong>THB</strong><span>Thai baht</span></button>
+            <button type="button" data-currency="EUR" aria-pressed="false"><strong>EUR</strong><span>Euro</span></button>
+            <button type="button" data-currency="CNY" aria-pressed="false"><strong>CNY</strong><span>Chinese yuan</span></button>
+          </div>
+        </details>
+      </div>
     </section>
-    <p class="pricing-feedback" id="pricing-feedback" role="status">Loading stocks and pricing…</p>
+    <div class="pricing-meta">
+      <p class="pricing-feedback" id="pricing-feedback" role="status">Loading stocks and pricing…</p>
+      <p class="pricing-rate" id="exchange-note" hidden></p>
+    </div>
     <div class="pricing-catalog" id="pricing-catalog"></div>
     <template id="pricing-group">
       <section class="pricing-group">
-        <div class="pricing-group-heading"><img alt="" width="30" height="30"><h2></h2></div>
-        <div class="pricing-cards"></div>
+        <h2></h2>
+        <div class="pricing-rows"></div>
       </section>
     </template>
-    <template id="pricing-card">
-      <article class="pricing-card">
-        <div class="pricing-card-title">
-          <div class="pricing-card-brand">
-            <span class="pricing-card-logo"><img alt="" decoding="async"></span>
-            <span class="pricing-tier"></span>
-          </div>
+    <template id="pricing-row">
+      <article class="pricing-row">
+        <span class="pricing-logo"><img src="./logos/chatgpt.svg" alt="" decoding="async"></span>
+        <div class="pricing-product">
           <h3></h3>
-          <p class="pricing-card-detail"></p>
+          <p class="pricing-variant"></p>
+          <p class="pricing-product-detail"></p>
         </div>
-        <div class="pricing-skus"></div>
+        <div class="pricing-offer">
+          <p class="pricing-price"></p>
+          <span class="pricing-stock"></span>
+        </div>
       </article>
-    </template>
-    <template id="pricing-sku">
-      <section class="pricing-sku">
-        <div class="pricing-sku-head"><div><h4></h4><span class="pricing-sku-id"></span></div><span class="pricing-stock"></span></div>
-        <p class="pricing-price"></p>
-      </section>
     </template>
   </main>
 </body>
