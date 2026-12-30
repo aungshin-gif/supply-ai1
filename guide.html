@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Learn how to check a ChatGPT activation code and track its supplier status on Gamepay VOL2.">
   <title>Product guides | Gamepay VOL2</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-28">
-  <script defer src="./interaction.js?v=20261230-28"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-29">
+  <script defer src="./interaction.js?v=20261230-29"></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,6 +21,7 @@
   </header>
   <main class="shell workspace guide-shell">
     <section class="intro" aria-labelledby="guide-title">
+      <a class="back-link" href="./" data-back><span class="keycap" aria-hidden="true">←</span> Back</a>
       <h1 id="guide-title">Product guides</h1>
       <p class="intro-copy">Choose the product that matches your activation code.</p>
     </section>
@@ -33,9 +34,20 @@
       <h2 id="chatgpt-title">ChatGPT</h2>
       <p>Use the activation code issued for your ChatGPT plan. Check the plan's account and region requirements with the seller.</p>
       <ol class="guide-steps">
-        <li><strong>Read the warning</strong><p>Open Start redemption, then acknowledge the warning to continue.</p></li>
-        <li><strong>Choose ChatGPT</strong><p>Select ChatGPT and enter your registered activation code.</p></li>
-        <li><strong>Check the code</strong><p>Select Check code and review the plan returned by the supplier.</p></li>
+        <li>
+          <strong>Review your ChatGPT plan</strong>
+          <p>Open ChatGPT and check your current plan in Settings.</p>
+          <div class="guide-link-box">
+            <code id="chatgpt-link-text">https://chatgpt.com/</code>
+            <div class="actions key-actions">
+              <button class="secondary" id="copy-chatgpt-link" type="button">Copy link</button>
+              <a class="secondary" id="official-chatgpt-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT <span class="keycap" aria-hidden="true">↗</span></a>
+            </div>
+            <p class="guide-link-status" id="chatgpt-copy-status" role="status"></p>
+          </div>
+        </li>
+        <li><strong>Start redemption</strong><p>Read the warning, then continue and choose ChatGPT.</p></li>
+        <li><strong>Check your activation code</strong><p>Enter your registered activation code and select Check code. Review the plan returned by the supplier.</p></li>
         <li><strong>Look up the result</strong><p>Use the same code under Track status to see the latest supplier update.</p></li>
       </ol>
       <div class="actions key-actions">

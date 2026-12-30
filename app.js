@@ -272,6 +272,7 @@ function showView() {
   else find('#home-link').removeAttribute('aria-current');
   if (statusView) find('#status-link').setAttribute('aria-current', 'page');
   else find('#status-link').removeAttribute('aria-current');
+  find('#workspace-back').href = statusView ? '#home' : '#warning';
   find('#page-title').textContent = statusView ? 'Track your redemption' : 'Redeem your code';
   find('#page-description').textContent = statusView
     ? 'Enter your redemption code to see the latest status and reference.'

@@ -1,16 +1,65 @@
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-const activeLights = new WeakMap();
+const activePresses = new WeakMap();
+
+function press(target, frames, duration) {
+  activePresses.get(target)?.cancel();
+  activePresses.set(target, target.animate(frames, { duration, easing: 'ease-out' }));
+}
 
 document.addEventListener('click', (event) => {
   if (!motion.matches) return;
   const control = event.target.closest('a[href], button:not(:disabled), summary, label.pricing-stock-toggle');
   if (!control) return;
   const icon = control.querySelector('.brand-mark, .keycap, .product-logo, .hero-logo, .guide-logo');
-  const target = icon ?? control;
-  activeLights.get(target)?.cancel();
-  activeLights.set(target, target.animate([
-    { scale: icon ? 0.94 : 1, filter: 'brightness(1.16) drop-shadow(0 0 6px #f5ae20)' },
-    { scale: icon ? 1.08 : 1, offset: 0.28 },
+  press(control, [
+    { scale: .97, filter: 'brightness(1.08)' },
+    { scale: 1.018, offset: .38 },
     { scale: 1, filter: 'none' },
-  ], { duration: 340, easing: 'ease-out' }));
+  ], 250);
+  if (icon) press(icon, [
+    { scale: .94, filter: 'drop-shadow(0 0 6px #f5ae20)' },
+    { scale: 1.1, offset: .34 },
+    { scale: 1, filter: 'none' },
+  ], 300);
 }, { capture: true });
+
+document.addEventListener('click', (event) => {
+  const back = event.target.closest('a[data-back]');
+  if (!back || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!window.navigation?.canGoBack) return;
+  event.preventDefault();
+  window.navigation.back();
+});
+
+const copyChatGPTLink = document.querySelector('#copy-chatgpt-link');
+copyChatGPTLink?.addEventListener('click', async () => {
+  const officialLink = document.querySelector('#official-chatgpt-link');
+  const message = document.querySelector('#chatgpt-copy-status');
+  try {
+    await navigator.clipboard.writeText(officialLink.href);
+    message.textContent = 'ChatGPT link copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('#chatgpt-link-text'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    message.textContent = 'Link selected. Use Copy on your device.';
+  }
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && motion.matches) document.querySelector('main')?.animate([{ opacity: .55 }, { opacity: 1 }], 220);
+});
+
+const homeBack = document.querySelector('#home-back');
+if (homeBack) {
+  const updateBackAvailability = () => { homeBack.disabled = !(window.navigation?.canGoBack ?? (history.length > 1)); };
+  homeBack.addEventListener('click', () => {
+    if (window.navigation?.canGoBack) window.navigation.back();
+    else if (!window.navigation && history.length > 1) history.back();
+  });
+  window.addEventListener('hashchange', updateBackAvailability);
+  window.addEventListener('pageshow', updateBackAvailability);
+  updateBackAvailability();
+}
