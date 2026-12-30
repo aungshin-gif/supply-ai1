@@ -73,6 +73,8 @@ let serviceAvailable = false;
 let catalogFailed = false;
 let verificationOnly = false;
 let mockMode = false;
+let testSample = null;
+const sampleOnly = () => mockMode || testSample !== null;
 let redeemMode = false;
 let credentialKind = '';
 let credential = null;
@@ -181,18 +183,21 @@ function selectCredential(kind) {
   credentialKind = kind;
   const copy = credentialCopy.get(kind);
   find('#credential-label').textContent = copy.label;
-  find('#credential-hint').textContent = mockMode ? `${copy.hint} This local test accepts the sample only.` : copy.hint;
+  find('#credential-hint').textContent = testSample ? 'This is a test code. Load the sample below. No real account is used and nothing is sent to the supplier.'
+    : mockMode ? `${copy.hint} This local test accepts the sample only.` : copy.hint;
+  find('#credential-steps').hidden = testSample !== null;
+  find('#credential-caution').hidden = testSample !== null;
   find('#credential-steps').replaceChildren(...copy.steps.map(step => {
     const item = document.createElement('li');
     item.textContent = step;
     return item;
   }));
   find('#credential-caution').textContent = copy.caution;
-  find('#consent-copy').textContent = copy.consent;
+  find('#consent-copy').textContent = testSample ? 'I understand this is a simulated test redemption.' : copy.consent;
   credentialInput.rows = copy.rows;
-  credentialInput.placeholder = mockMode ? 'Sample appears here' : copy.placeholder;
-  credentialInput.readOnly = mockMode;
-  loadMockSample.hidden = !mockMode;
+  credentialInput.placeholder = sampleOnly() ? 'Sample appears here' : copy.placeholder;
+  credentialInput.readOnly = sampleOnly();
+  loadMockSample.hidden = !sampleOnly();
   setBusy(busy);
 }
 
@@ -401,7 +406,7 @@ function setBusy(value) {
   redeem.disabled = value || (redeemMode ? credential === null || !consent.checked : !demoMode || demoSession.value !== sampleSession);
   loadMockSample.disabled = value;
   consent.disabled = value;
-  credentialInput.readOnly = value || mockMode;
+  credentialInput.readOnly = value || sampleOnly();
   credentialMethods.disabled = value;
   for (const button of find('#mock-examples').children) button.disabled = value;
   for (const control of find('#products').children) control.disabled = value || !serviceAvailable;
@@ -594,6 +599,8 @@ function renderResponse(data, action) {
     if (redeemMode) {
       const kinds = data.credentialKinds;
       if (!Array.isArray(kinds) || !kinds.length || !kinds.every(kind => credentialCopy.has(kind))) throw new Error('Invalid requirements');
+      testSample = data.test === true ? data.sample ?? null : null;
+      if (data.test === true && !testSample) throw new Error('Invalid sample');
       showCredentialFields(kinds, data.previousFailed === true);
     }
     find('#package-name').textContent = data.package.name;
@@ -645,7 +652,8 @@ function renderResponse(data, action) {
   showCodeEntry(false);
   setStep(4);
   if (data.status === 'succeeded') {
-    showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
+    if (data.test === true) showResult('Test redemption successful', `${packageSummary(data.package)}. This was a simulation and no account was changed.`, 'success', data.reference);
+    else showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
     showActions({ canRestart: true });
   } else if (data.status === 'rejected') {
     showResult('Redemption rejected', demoMode || mockMode ? 'This sample code simulates a rejected redemption.'
@@ -804,7 +812,7 @@ pasteSample.addEventListener('click', async () => {
 });
 credentialMethods.addEventListener('change', event => selectCredential(event.target.value));
 credentialInput.addEventListener('input', () => {
-  if (mockMode) return;
+  if (sampleOnly()) return;
   const { value = null, note = '', error } = readCredential(credentialKind, credentialInput.value);
   credential = value;
   consent.checked = false;
@@ -813,7 +821,14 @@ credentialInput.addEventListener('input', () => {
 });
 consent.addEventListener('change', () => setBusy(busy));
 loadMockSample.addEventListener('click', async () => {
-  if (!mockMode || busy || confirmation.hidden) return;
+  if (!sampleOnly() || busy || confirmation.hidden) return;
+  if (testSample) {
+    credential = testSample;
+    credentialInput.value = JSON.stringify(credential, null, 2);
+    credentialStatus.textContent = 'Sample loaded.';
+    setBusy(false);
+    return;
+  }
   const current = generation;
   request = new AbortController();
   setBusy(true);
