@@ -342,8 +342,6 @@ body:has(#policies:not([hidden])) { background: linear-gradient(145deg, #eff3ff,
 .guide-shell .intro-copy { max-width: none; }
 .guide-nav { gap: .55rem; margin-block: 1.12rem 1.6rem; padding: 0 4px 4px 0; }
 .guide-nav :is(a, button) { display: inline-flex; gap: .42rem; padding-inline: .65rem; }
-.guide-nav .secondary:disabled { color: #4e4942; background: #f0eee8; border-color: #918a7e; box-shadow: none; opacity: 1; }
-.guide-lock { display: inline-block; flex: none; font-size: .78rem; }
 .guide-logo { flex: none; display: block; object-fit: contain; }
 .guide-logo.brand-lockup { width: 5.25rem; object-position: left center; }
 .guide-sheet { scroll-margin-top: 1rem; margin-block-end: 1rem; }
@@ -362,7 +360,8 @@ body:has(#policies:not([hidden])) { background: linear-gradient(145deg, #eff3ff,
 .guide-homepage .secondary { background: var(--print-canvas); }
 .guide-homepage .secondary:hover { background: #ffca43; }
 .guide-homepage .copy-status:not(:empty) { margin-top: .5rem; font-size: .84rem; }
-.guide-upcoming { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.guide-sheet code { overflow-wrap: anywhere; }
+.guide-sheet .account-alert { color: var(--notice); }
 .panel {
   margin-top: 1.35rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line);
   border-radius: var(--radius) 0 var(--radius) var(--radius); background: var(--white);
