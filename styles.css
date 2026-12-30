@@ -67,6 +67,19 @@ nav a:hover, nav a[aria-current] { background: #eee7db; color: var(--ink); }
   margin-top: 1.65rem; text-decoration: none;
 }
 .hero-cta span { font-size: 1.25em; font-weight: 500; }
+.pricing-teaser {
+  display: grid; gap: .6rem; width: min(100%, 20rem); margin: 1rem 0 0; padding: .7rem .85rem;
+  border: 2px solid var(--button-edge); border-radius: 10px; background: #fff9ea;
+  box-shadow: var(--button-depth); text-decoration: none; color: var(--ink);
+}
+.pricing-teaser:hover { background: #fff1d5; }
+.pricing-teaser-title { display: flex; align-items: center; justify-content: space-between; gap: .35rem; font-weight: 760; }
+.pricing-teaser-title > span { color: var(--accent-hover); }
+.pricing-teaser-badges { display: flex; flex-wrap: wrap; gap: .25rem .35rem; }
+.pricing-teaser-badges > span {
+  padding: .17rem .42rem; border-radius: 999px; background: #f2eadb; color: #51483e;
+  box-shadow: inset 1px 1px 2px #51351c25, inset -1px -1px 1px #fff; font-size: .72rem; font-weight: 680;
+}
 .hero-products {
   justify-self: center; width: min(100%, 21rem); min-width: 0;
   padding: clamp(.95rem, 2.9vw, 1.55rem); border: 1px solid rgb(255 255 255 / 84%); border-radius: 24px;
@@ -303,6 +316,8 @@ input[aria-invalid="true"] { border-color: var(--accent); }
   .hero::before { inset: 4% 0 7% 32%; }
   .hero .intro-copy { font-size: clamp(.8rem, 2.6vw, .95rem); line-height: 1.6; }
   .hero-cta { gap: .55rem; padding-inline: .65rem; font-size: .82rem; min-height: 42px; margin-top: 1.25rem; }
+  .pricing-teaser { gap: .42rem; padding: .55rem .56rem; font-size: .85rem; }
+  .pricing-teaser-badges > span { padding: .14rem .33rem; font-size: .67rem; }
   .hero-products { padding: .7rem; border-radius: 16px; }
   .hero-products h2 { margin-bottom: .6rem; font-size: clamp(1rem, 3.2vw, 1.42rem); }
   .hero-products ul { gap: .36rem; }
@@ -325,6 +340,8 @@ input[aria-invalid="true"] { border-color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.primary, .secondary, .product) { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 120ms ease, transform 120ms ease; }
+  .pricing-teaser { transition: background-color 160ms ease, transform 120ms ease; }
+  .pricing-teaser:hover { transform: translateY(-2px); }
   .steps li span { transition: background-color 170ms ease, color 170ms ease; }
   .code-entry:not([hidden]), #confirmation:not([hidden]), .result:not([hidden]) {
     animation: panel-enter 320ms ease-out both;

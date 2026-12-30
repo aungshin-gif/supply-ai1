@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Stocks &amp; Pricing | Gamepay VOL2</title>
+  <link rel="stylesheet" href="./styles.css?v=20261230-13">
+  <link rel="stylesheet" href="./pricing.css?v=20261230-13">
+  <script defer src="./pricing.js?v=20261230-13"></script>
+</head>
+<body class="pricing-page">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Gamepay VOL2 home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>Gamepay <span class="brand-version">VOL2</span></span>
+      </a>
+      <nav aria-label="Redemption"><a href="./#status">Track status</a></nav>
+    </div>
+  </header>
+  <main class="shell pricing-shell">
+    <a class="pricing-back" href="./">← Redemption site</a>
+    <section class="pricing-heading" aria-labelledby="pricing-title">
+      <div>
+        <h1 id="pricing-title">Stocks &amp; pricing</h1>
+        <p id="stock-date"></p>
+      </div>
+      <a class="primary pricing-start" href="./#redeem">Start redemption <span aria-hidden="true">→</span></a>
+    </section>
+    <p class="pricing-rate" id="exchange-note" hidden></p>
+    <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
+      <div class="pricing-filters" role="group" aria-label="Product categories">
+        <button type="button" data-brand="all" aria-pressed="true">All products</button>
+        <button type="button" data-brand="chatgpt" aria-pressed="false"><img class="pricing-wordmark" src="./logos/chatgpt.svg" alt="ChatGPT" width="82" height="25"></button>
+        <button type="button" data-brand="grok" aria-pressed="false"><img src="./logos/grok.svg" alt="" width="23" height="23">Grok</button>
+        <button type="button" data-brand="gemini" aria-pressed="false"><img src="./logos/gemini.png" alt="" width="23" height="23">Gemini</button>
+      </div>
+      <label class="pricing-stock-toggle"><input id="in-stock-only" type="checkbox"> In stock only</label>
+    </section>
+    <p class="pricing-feedback" id="pricing-feedback" role="status">Loading stocks and pricing…</p>
+    <div class="pricing-catalog" id="pricing-catalog"></div>
+    <template id="pricing-group">
+      <section class="pricing-group">
+        <div class="pricing-group-heading"><img alt="" width="30" height="30"><h2></h2></div>
+        <div class="pricing-cards"></div>
+      </section>
+    </template>
+    <template id="pricing-card">
+      <article class="pricing-card">
+        <div class="pricing-card-title"><span class="pricing-tier"></span><h3></h3><p class="pricing-card-detail"></p></div>
+        <div class="pricing-skus"></div>
+      </article>
+    </template>
+    <template id="pricing-sku">
+      <section class="pricing-sku">
+        <div class="pricing-sku-head"><div><h4></h4><span class="pricing-sku-id"></span></div><span class="pricing-stock"></span></div>
+        <span class="pricing-pending" hidden>Price pending</span>
+        <dl class="pricing-values"></dl>
+      </section>
+    </template>
+  </main>
+</body>
+</html>

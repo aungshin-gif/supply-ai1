@@ -1,0 +1,312 @@
+{
+  "stockCheckedAt": "2026-12-30T02:10:36+00:00",
+  "exchange": {
+    "date": "2026-12-29",
+    "rates": {
+      "EUR": 0.14056,
+      "THB": 5.0917,
+      "USD": 0.14987
+    }
+  },
+  "retailCnyBySku": {},
+  "products": [
+    {
+      "brand": "chatgpt",
+      "tier": "Go",
+      "name": "ChatGPT Go",
+      "detail": "Egypt · 1 month",
+      "skus": [
+        {
+          "sku": 5,
+          "stock": "in-stock",
+          "quantity": 17
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Credits",
+      "name": "Codex credits",
+      "detail": "Credit top-up",
+      "skus": [
+        {
+          "sku": 6,
+          "stock": "in-stock",
+          "label": "250 credits",
+          "quantity": 87
+        },
+        {
+          "sku": 7,
+          "stock": "in-stock",
+          "label": "500 credits",
+          "quantity": 46
+        },
+        {
+          "sku": 8,
+          "stock": "in-stock",
+          "label": "1,000 credits",
+          "quantity": 6
+        },
+        {
+          "sku": 23,
+          "stock": "in-stock",
+          "label": "2,000 credits",
+          "quantity": 10
+        },
+        {
+          "sku": 9,
+          "stock": "in-stock",
+          "label": "2,500 credits",
+          "quantity": 10
+        },
+        {
+          "sku": 24,
+          "stock": "in-stock",
+          "label": "5,000 credits",
+          "quantity": 9
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Plus",
+      "name": "ChatGPT Plus",
+      "detail": "Philippines · 50% offer eligibility required · 1 month",
+      "skus": [
+        {
+          "sku": 43,
+          "stock": "in-stock",
+          "quantity": 30
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Plus",
+      "name": "ChatGPT Plus",
+      "detail": "Philippines · 1 month",
+      "skus": [
+        {
+          "sku": 1,
+          "stock": "in-stock",
+          "quantity": 135
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Plus",
+      "name": "ChatGPT Plus",
+      "detail": "iOS · 1 month",
+      "skus": [
+        {
+          "sku": 20,
+          "stock": "in-stock",
+          "quantity": 16
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Pro",
+      "name": "ChatGPT Pro 100",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 2,
+          "stock": "in-stock",
+          "label": "Chile",
+          "quantity": 436
+        },
+        {
+          "sku": 25,
+          "stock": "in-stock",
+          "label": "Philippines",
+          "quantity": 15
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Pro",
+      "name": "ChatGPT Pro 100",
+      "detail": "iOS · 1 month",
+      "skus": [
+        {
+          "sku": 22,
+          "stock": "in-stock",
+          "quantity": 50
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Pro",
+      "name": "ChatGPT Pro 200",
+      "detail": "Philippines · 1 month",
+      "skus": [
+        {
+          "sku": 3,
+          "stock": "in-stock",
+          "quantity": 482
+        }
+      ]
+    },
+    {
+      "brand": "chatgpt",
+      "tier": "Pro",
+      "name": "ChatGPT Pro 500",
+      "detail": "Chile · 1 month",
+      "skus": [
+        {
+          "sku": 11,
+          "stock": "in-stock",
+          "quantity": 17
+        }
+      ]
+    },
+    {
+      "brand": "grok",
+      "tier": "Plus",
+      "name": "Grok Plus",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 12,
+          "stock": "in-stock",
+          "quantity": 40
+        }
+      ]
+    },
+    {
+      "brand": "grok",
+      "tier": "Premium",
+      "name": "Grok Premium",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 13,
+          "stock": "in-stock",
+          "quantity": 18
+        }
+      ]
+    },
+    {
+      "brand": "grok",
+      "tier": "Super",
+      "name": "Grok Super",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 14,
+          "stock": "in-stock",
+          "quantity": 39
+        }
+      ]
+    },
+    {
+      "brand": "grok",
+      "tier": "Ultra",
+      "name": "Grok Ultra",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 15,
+          "stock": "in-stock",
+          "quantity": 44
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Plus",
+      "name": "Gemini AI Plus",
+      "detail": "United States · 1 month",
+      "skus": [
+        {
+          "sku": 40,
+          "stock": "in-stock",
+          "quantity": 44
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Plus",
+      "name": "Gemini AI Plus",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 32,
+          "stock": "low-stock",
+          "quantity": 5
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Pro",
+      "name": "Gemini AI Pro",
+      "detail": "United States · 1 month",
+      "skus": [
+        {
+          "sku": 41,
+          "stock": "in-stock",
+          "quantity": 22
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Pro",
+      "name": "Gemini AI Pro",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 34,
+          "stock": "in-stock",
+          "quantity": 41
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Ultra",
+      "name": "Gemini AI Ultra 20 TB",
+      "detail": "United States · 1 month",
+      "skus": [
+        {
+          "sku": 42,
+          "stock": "in-stock",
+          "quantity": 42
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Ultra",
+      "name": "Gemini AI Ultra 20 TB",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 36,
+          "stock": "in-stock",
+          "quantity": 28
+        }
+      ]
+    },
+    {
+      "brand": "gemini",
+      "tier": "Ultra",
+      "name": "Gemini AI Ultra 30 TB",
+      "detail": "1 month",
+      "skus": [
+        {
+          "sku": 37,
+          "stock": "in-stock",
+          "quantity": 37
+        }
+      ]
+    }
+  ]
+}
