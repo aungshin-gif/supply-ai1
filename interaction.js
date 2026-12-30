@@ -54,15 +54,3 @@ if (copyChatGPTHomepage) {
 window.addEventListener('pageshow', (event) => {
   if (event.persisted && motion.matches) document.querySelector('main')?.animate([{ opacity: .55 }, { opacity: 1 }], 220);
 });
-
-const homeBack = document.querySelector('#home-back');
-if (homeBack) {
-  const updateBackAvailability = () => { homeBack.disabled = !(window.navigation?.canGoBack ?? (history.length > 1)); };
-  homeBack.addEventListener('click', () => {
-    if (window.navigation?.canGoBack) window.navigation.back();
-    else if (!window.navigation && history.length > 1) history.back();
-  });
-  window.addEventListener('hashchange', updateBackAvailability);
-  window.addEventListener('pageshow', updateBackAvailability);
-  updateBackAvailability();
-}
