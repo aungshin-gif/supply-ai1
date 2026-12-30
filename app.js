@@ -2,30 +2,19 @@ const find = (selector) => document.querySelector(selector);
 const form = find('#check-form');
 const codeEntry = find('#code-entry');
 const requirements = find('#requirements');
-const requirementsUse = find('#requirements-use');
 const input = find('#customer-code');
 const submit = find('#submit');
 const result = find('#result');
 const confirmation = find('#confirmation');
-const demoSession = find('#demo-session');
-const demoSessionToggle = find('#demo-session-toggle');
-const demoSessionName = find('#demo-session-name');
-const demoSessionPreview = find('#demo-session-preview');
-const sessionSampleText = find('#session-sample-text');
-const sessionCopySample = find('#session-copy-sample');
-const sessionPasteInput = find('#session-paste-input');
-const sessionPasteStatus = find('#session-paste-status');
 const redeem = find('#redeem');
 const refresh = find('#refresh');
 const startOver = find('#start-over');
-const restartDemo = find('#restart-demo');
 const followup = find('#followup');
 const referenceValue = find('#reference-value');
 const copyReference = find('#copy-reference');
 const copyNotice = find('#copy-notice');
 const configuredOrigin = find('meta[name="api-origin"]').content.trim();
-const origin = configuredOrigin || location.origin;
-const useBrowserDemo = !configuredOrigin && location.hostname.endsWith('.github.io');
+const origin = configuredOrigin || (location.hostname.endsWith('.github.io') ? '' : location.origin);
 const codeFormat = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 const number = new Intl.NumberFormat('en');
 const logos = new Map([
@@ -34,96 +23,17 @@ const logos = new Map([
   ['Gemini', './logos/gemini.png'],
 ]);
 
-const demoProducts = Object.freeze([
+const listedProducts = Object.freeze([
   { id: 'chatgpt-plus', category: 'ChatGPT', name: 'ChatGPT Plus', durationMonths: 1 },
   { id: 'grok-plus', category: 'Grok', name: 'Grok Plus', durationMonths: 1 },
   { id: 'gemini-ai-pro', category: 'Gemini', name: 'Google AI Pro', durationMonths: 1 },
 ]);
 
-const demoCodes = new Map([
-  ['DEMO-1234', { productId: 'chatgpt-plus', name: 'Demo Plus' }],
-  ['DEMO-USED', { productId: 'chatgpt-plus', used: true }],
-  ['DEMO-GROK', { productId: 'grok-plus' }],
-  ['DEMO-REJECT', { productId: 'grok-plus', outcome: 'rejected' }],
-  ['DEMO-GEMINI', { productId: 'gemini-ai-pro' }],
-]);
 const productRequirements = new Map([
-  ['chatgpt-plus', {
-    code: 'DEMO-1234',
-    sampleSession: 'chatgpt-session.demo.json',
-    sampleText: 'GAMEPAY-DEMO-CHATGPT',
-    note: 'This demo covers ChatGPT Plus. iOS plans and Codex credits use separate codes.',
-  }],
-  ['grok-plus', {
-    code: 'DEMO-GROK',
-    sampleSession: 'grok-session.demo.json',
-    sampleText: 'GAMEPAY-DEMO-GROK',
-    note: 'Use a code for Grok Plus. Premium, Super, and Ultra use separate codes.',
-  }],
-  ['gemini-ai-pro', {
-    code: 'DEMO-GEMINI',
-    sampleSession: 'gemini-session.demo.json',
-    sampleText: 'GAMEPAY-DEMO-GEMINI',
-    note: 'This demo covers Google AI Pro. Live plans can have regional eligibility requirements.',
-  }],
+  ['chatgpt-plus', 'Use the code issued for ChatGPT Plus on an eligible personal ChatGPT account.'],
+  ['grok-plus', 'Use a Grok Plus code with your own eligible Grok account.'],
+  ['gemini-ai-pro', 'Use a Google AI Pro code with an eligible Google account for the product region.'],
 ]);
-const demoRecords = new Map();
-const storagePrefix = `gamepay-vol2-demo:v1:${location.pathname}:`;
-const demoDelay = 2500;
-
-function readRecord(key) {
-  try {
-    const stored = JSON.parse(localStorage.getItem(key));
-    if (typeof stored?.reference === 'string' && Number.isFinite(stored.completeAt)) return stored;
-  } catch {
-    // Private browsing and storage restrictions can limit the demo to this page.
-  }
-  return demoRecords.get(key);
-}
-
-function createRecord(key) {
-  const reference = globalThis.crypto?.randomUUID?.()
-    ?? `DEMO-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  const record = { reference, completeAt: Date.now() + demoDelay };
-  demoRecords.set(key, record);
-  try {
-    localStorage.setItem(key, JSON.stringify(record));
-  } catch {
-    // The in-memory copy keeps the current page usable.
-  }
-  return record;
-}
-
-async function runDemoRequest(action, body, signal) {
-  if (signal?.aborted) throw new Error('Request cancelled');
-  if (action === 'products') return { products: demoProducts };
-
-  const { code, productId } = body;
-  const item = demoCodes.get(code);
-  if (!item) return { status: 'not_found' };
-  if (action !== 'status' && productId !== item.productId) return { status: 'product_mismatch' };
-  if (item.used) return { status: 'already_used' };
-
-  const product = demoProducts.find(entry => entry.id === item.productId);
-  const info = { name: item.name ?? product.name, durationMonths: product.durationMonths };
-  const key = storagePrefix + code;
-  let record = readRecord(key);
-  if (!record && action === 'redeem') {
-    const getOrCreate = () => {
-      if (signal?.aborted) throw new Error('Request cancelled');
-      return readRecord(key) ?? createRecord(key);
-    };
-    record = navigator.locks
-      ? await navigator.locks.request(key, getOrCreate)
-      : getOrCreate();
-  }
-  if (!record) return { status: 'available', package: info };
-  return {
-    status: Date.now() < record.completeAt ? 'processing' : item.outcome ?? 'succeeded',
-    package: info,
-    reference: record.reference,
-  };
-}
 
 let view = '';
 let code = '';
@@ -132,17 +42,16 @@ let pollTimer;
 let request;
 let busy = false;
 let selectedProduct = '';
-let products = [];
+let products = listedProducts;
 let loadingCatalog = false;
+let serviceAvailable = false;
+let catalogFailed = false;
 
 function formatDuration(months) {
   return `${number.format(months)} ${months === 1 ? 'month' : 'months'}`;
 }
 
 async function requestData(action, { body, signal }) {
-  if (useBrowserDemo) {
-    return runDemoRequest(action, body, signal);
-  }
   const controller = new AbortController();
   const cancel = () => controller.abort();
   if (signal?.aborted) cancel();
@@ -176,61 +85,65 @@ function pickProduct(id) {
   return true;
 }
 
+function renderProducts() {
+  const cards = products.map(product => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'product';
+    button.dataset.product = product.id;
+    button.setAttribute('aria-pressed', String(product.id === selectedProduct));
+    const source = logos.get(product.category);
+    if (source) {
+      const icon = document.createElement('img');
+      icon.className = 'product-logo';
+      icon.classList.toggle('brand-lockup', product.category === 'ChatGPT');
+      icon.src = source;
+      icon.alt = '';
+      icon.width = 32;
+      icon.height = 32;
+      button.append(icon);
+    }
+    const name = document.createElement('strong');
+    name.textContent = product.name;
+    const duration = document.createElement('span');
+    duration.textContent = formatDuration(product.durationMonths);
+    button.append(name, duration);
+    button.addEventListener('click', () => pickProduct(product.id));
+    return button;
+  });
+  find('#products').replaceChildren(...cards);
+}
+
+function showAvailability() {
+  const notice = find('#service-notice');
+  notice.hidden = serviceAvailable;
+  notice.textContent = loadingCatalog ? 'Checking service availability…'
+    : view === 'status' ? 'Status tracking is currently unavailable.' : 'Online redemption is currently unavailable.';
+  find('#catalog-retry').hidden = !catalogFailed || loadingCatalog;
+}
+
 async function loadProducts() {
-  if (loadingCatalog) return;
+  if (loadingCatalog || serviceAvailable || !origin) return;
   loadingCatalog = true;
-  const message = find('#catalog-message');
-  const retry = find('#catalog-retry');
-  message.hidden = false;
-  message.textContent = 'Loading products…';
-  retry.hidden = true;
-  syncSamples();
+  catalogFailed = false;
+  showAvailability();
   try {
     const body = await requestData('products', {});
+    if (body.mode !== 'live') return;
     if (!Array.isArray(body.products) || body.products.length === 0
         || !body.products.every(p => validPackage(p) && typeof p.category === 'string' && typeof p.id === 'string')) {
       throw new Error('Invalid catalog');
     }
     products = body.products;
-    const cards = products.map(product => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'product';
-      button.dataset.product = product.id;
-      button.setAttribute('aria-pressed', String(product.id === selectedProduct));
-      const source = logos.get(product.category);
-      if (source) {
-        const icon = document.createElement('img');
-        icon.className = 'product-logo';
-        icon.classList.toggle('brand-lockup', product.category === 'ChatGPT');
-        icon.src = source;
-        icon.alt = '';
-        icon.width = 32;
-        icon.height = 32;
-        button.append(icon);
-      }
-      const name = document.createElement('strong');
-      name.textContent = product.name;
-      const duration = document.createElement('span');
-      duration.textContent = `${formatDuration(product.durationMonths)}`;
-      button.append(name, duration);
-      button.addEventListener('click', () => pickProduct(product.id));
-      return button;
-    });
-    find('#products').replaceChildren(...cards);
-    message.hidden = true;
+    if (!products.some(product => product.id === selectedProduct)) selectedProduct = '';
+    serviceAvailable = true;
+    renderProducts();
+    resetFlow(true);
   } catch {
-    message.textContent = 'Could not load products. Try again.';
-    retry.hidden = false;
+    catalogFailed = true;
   } finally {
     loadingCatalog = false;
-    syncSamples();
-  }
-}
-
-function syncSamples() {
-  for (const button of document.querySelectorAll('[data-code]')) {
-    button.disabled = busy || (view === 'redeem' && !products.some(product => product.id === button.dataset.product));
+    showAvailability();
   }
 }
 
@@ -246,19 +159,13 @@ function setBusy(value) {
   busy = value;
   for (const control of [submit, redeem, refresh]) control.disabled = value;
   for (const control of find('#products').children) control.disabled = value;
-  requirementsUse.disabled = value;
-  demoSessionToggle.disabled = value;
-  sessionCopySample.disabled = value;
-  sessionPasteInput.disabled = value;
   input.readOnly = value;
-  syncSamples();
 }
 
-function showActions({ canRefresh = false, canRestart = false, canReplay = false } = {}) {
+function showActions({ canRefresh = false, canRestart = false } = {}) {
   refresh.hidden = !canRefresh;
   startOver.hidden = !canRestart;
-  restartDemo.hidden = !canReplay;
-  followup.hidden = !canRefresh && !canRestart && !canReplay;
+  followup.hidden = !canRefresh && !canRestart;
 }
 
 function clearResult() {
@@ -284,60 +191,15 @@ function showCodeEntry(visible) {
   codeEntry.hidden = !visible;
 }
 
-function resetDemoSession(productId = '') {
-  const config = productRequirements.get(productId);
-  demoSession.hidden = !config?.sampleSession;
-  demoSession.dataset.attached = 'false';
-  demoSessionName.textContent = '';
-  demoSessionName.hidden = true;
-  demoSessionPreview.textContent = '';
-  demoSessionPreview.hidden = true;
-  demoSessionToggle.textContent = 'Attach sample';
-  sessionSampleText.textContent = config?.sampleText ?? '';
-  sessionPasteInput.value = '';
-  sessionPasteInput.removeAttribute('aria-invalid');
-  showSessionPasteStatus('');
-}
-
-function showSessionPasteStatus(message, invalid = false) {
-  sessionPasteStatus.textContent = message;
-  sessionPasteStatus.hidden = !message;
-  sessionPasteStatus.dataset.invalid = String(invalid);
-}
-
-function canUseDemoSession() {
-  return !busy && !confirmation.hidden && !demoSession.hidden;
-}
-
-function setDemoSessionAttached(attached) {
-  const sample = productRequirements.get(selectedProduct)?.sampleSession;
-  if (!sample || demoSession.hidden) return;
-  demoSession.dataset.attached = String(attached);
-  demoSessionName.textContent = attached ? `Sample attached: ${sample}` : 'Sample removed.';
-  demoSessionName.hidden = false;
-  demoSessionPreview.textContent = attached
-    ? JSON.stringify({ demo: true, product: selectedProduct }, null, 2)
-    : '';
-  demoSessionPreview.hidden = !attached;
-  demoSessionToggle.textContent = attached ? 'Remove sample' : 'Attach sample';
-  if (!attached) sessionPasteInput.value = '';
-}
-
 function updateRequirements(product) {
   const visible = view === 'redeem' && Boolean(product);
-  const config = productRequirements.get(product?.id);
   requirements.hidden = !visible;
-  codeEntry.dataset.requirements = String(visible);
+  codeEntry.dataset.requirements = String(visible && serviceAvailable);
   find('#code-hint').textContent = view === 'status'
     ? 'Use the same code you entered to start redemption.'
     : 'Enter the code for the product you selected.';
-  input.placeholder = visible && config ? `e.g. ${config.code}` : 'Enter your code';
   find('#requirements-copy').textContent = visible ? `Have a redemption code for ${product.name} ready.` : '';
-  find('#requirements-note').textContent = config
-    ? `${config.note} No sign-in is required for this demo.`
-    : 'Enter only a redemption code. Keep login details private.';
-  find('#requirements-code').textContent = config?.code ?? '';
-  find('#requirements-sample').hidden = !visible || !config;
+  find('#requirements-note').textContent = productRequirements.get(product?.id) ?? 'Check account eligibility for your package.';
 }
 
 function resetFlow(keepCode = false) {
@@ -352,10 +214,10 @@ function resetFlow(keepCode = false) {
   selection.hidden = view !== 'redeem' || !product;
   selection.textContent = product?.name ?? '';
   updateRequirements(product);
-  showCodeEntry(view === 'status' || (view === 'redeem' && Boolean(product)));
-  find('#steps').hidden = view !== 'redeem';
+  form.hidden = !serviceAvailable;
+  showCodeEntry((view === 'status' && serviceAvailable) || (view === 'redeem' && Boolean(product)));
+  find('#steps').hidden = view !== 'redeem' || !serviceAvailable;
   confirmation.hidden = true;
-  resetDemoSession(view === 'redeem' ? product?.id : '');
   clearResult();
   setStep(product ? 2 : 1);
   setBusy(false);
@@ -383,7 +245,8 @@ function showView() {
   submit.textContent = statusView ? 'Check status' : 'Check code';
   find('#catalog').hidden = statusView;
   resetFlow(Boolean(previous));
-  if (view === 'redeem' && !products.length) loadProducts();
+  showAvailability();
+  if (!isHome) loadProducts();
   if (landingAnchor) {
     requestAnimationFrame(() => find(landingAnchor).scrollIntoView());
   } else if (previous) {
@@ -453,13 +316,12 @@ function renderResponse(data, action) {
   confirmation.hidden = true;
   showCodeEntry(false);
   setStep(4);
-  const canReplay = useBrowserDemo && view === 'redeem' && demoCodes.has(code);
   if (data.status === 'succeeded') {
     showResult('Redemption successful', packageSummary(data.package), 'success', data.reference);
-    showActions({ canRestart: true, canReplay });
+    showActions({ canRestart: true });
   } else if (data.status === 'rejected') {
-    showResult('Redemption rejected', 'This demo redemption was declined. Try another demo code.', 'rejected', data.reference);
-    showActions({ canRestart: true, canReplay });
+    showResult('Redemption rejected', 'The provider declined this redemption. Check the details before trying again.', 'rejected', data.reference);
+    showActions({ canRestart: true });
   } else {
     showResult('Processing', packageSummary(data.package), 'pending', data.reference);
     showActions({ canRefresh: true, canRestart: true });
@@ -468,7 +330,7 @@ function renderResponse(data, action) {
 }
 
 async function run(action) {
-  if (busy || !code) return;
+  if (!serviceAvailable || busy || !code) return;
   clearTimeout(pollTimer);
   const current = generation;
   request = new AbortController();
@@ -514,7 +376,7 @@ async function run(action) {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (busy) return;
+  if (!serviceAvailable || busy) return;
 
   const value = input.value.trim().toUpperCase();
   if (!codeFormat.test(value)) {
@@ -530,78 +392,6 @@ form.addEventListener('submit', (event) => {
   run(view === 'redeem' ? 'check' : 'status');
 });
 
-for (const button of document.querySelectorAll('[data-code]')) {
-  button.addEventListener('click', () => {
-    if (view === 'redeem') {
-      if (!pickProduct(button.dataset.product)) return;
-      resetFlow();
-    } else {
-      resetFlow();
-    }
-    input.value = button.dataset.code;
-    input.focus();
-  });
-}
-requirementsUse.addEventListener('click', () => {
-  const example = productRequirements.get(selectedProduct)?.code;
-  if (busy || !example) return;
-  input.value = example;
-  input.dispatchEvent(new Event('input'));
-  input.focus();
-});
-demoSessionToggle.addEventListener('click', () => {
-  if (!canUseDemoSession()) return;
-  setDemoSessionAttached(demoSession.dataset.attached !== 'true');
-  sessionPasteInput.removeAttribute('aria-invalid');
-  showSessionPasteStatus('');
-});
-sessionCopySample.addEventListener('click', async () => {
-  const sample = productRequirements.get(selectedProduct)?.sampleText;
-  if (!canUseDemoSession() || !sample) return;
-  try {
-    await navigator.clipboard.writeText(sample);
-    if (canUseDemoSession() && sample === sessionSampleText.textContent) showSessionPasteStatus('Copied. Paste it in the field below.');
-  } catch {
-    if (canUseDemoSession() && sample === sessionSampleText.textContent) showSessionPasteStatus('Select and copy the demo text shown above.');
-  }
-});
-sessionPasteInput.addEventListener('paste', event => {
-  event.preventDefault();
-  if (!canUseDemoSession()) return;
-  const sample = productRequirements.get(selectedProduct)?.sampleText;
-  if (!sample || event.clipboardData?.getData('text/plain').trim() !== sample) {
-    sessionPasteInput.value = '';
-    sessionPasteInput.setAttribute('aria-invalid', 'true');
-    if (demoSession.dataset.attached === 'true') setDemoSessionAttached(false);
-    showSessionPasteStatus('Paste the demo text shown above.', true);
-    return;
-  }
-  sessionPasteInput.value = sample;
-  sessionPasteInput.removeAttribute('aria-invalid');
-  setDemoSessionAttached(true);
-  showSessionPasteStatus('Demo text accepted.');
-});
-sessionPasteInput.addEventListener('beforeinput', event => event.preventDefault());
-sessionPasteInput.addEventListener('drop', event => event.preventDefault());
-sessionPasteInput.addEventListener('input', () => {
-  sessionPasteInput.value = '';
-});
-restartDemo.addEventListener('click', () => {
-  if (!useBrowserDemo || view !== 'redeem' || busy || restartDemo.hidden) return;
-  const retryCode = code;
-  const item = demoCodes.get(retryCode);
-  if (!item || item.used || item.productId !== selectedProduct) return;
-  const key = storagePrefix + retryCode;
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // The current page may only have an in-memory demo record.
-  }
-  demoRecords.delete(key);
-  resetFlow();
-  input.value = retryCode;
-  input.focus();
-});
 find('#back').addEventListener('click', () => {
   resetFlow(true);
   input.focus();
@@ -637,4 +427,5 @@ startOver.addEventListener('click', () => {
 });
 window.addEventListener('hashchange', showView);
 find('#catalog-retry').addEventListener('click', loadProducts);
+renderProducts();
 showView();
