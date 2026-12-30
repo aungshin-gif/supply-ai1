@@ -344,8 +344,10 @@ body:has(#policies:not([hidden])) { background: linear-gradient(145deg, #eff3ff,
 .guide-nav :is(a, button) { display: inline-flex; gap: .42rem; padding-inline: .65rem; }
 .guide-logo { flex: none; display: block; object-fit: contain; }
 .guide-logo.brand-lockup { width: 5.25rem; object-position: left center; }
-.guide-sheet { scroll-margin-top: 1rem; margin-block-end: 1rem; }
-.guide-sheet:target { background: #fff8e1; }
+.guide-nav a:hover { background: #fff1bf; }
+.guide-nav a[aria-current] { background: #ffca43; transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--print-ink); }
+/* Keep the product picker in view when a link opens one guide directly. */
+.guide-sheet { scroll-margin-top: 100vh; margin-block-end: 1rem; }
 .guide-sheet h2 { margin-block-end: .65rem; }
 .guide-sheet p { color: var(--muted); line-height: 1.5; }
 .guide-steps { padding-inline-start: 1.5rem; margin-block: .85rem; }
