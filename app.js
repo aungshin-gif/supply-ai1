@@ -51,11 +51,12 @@ const sampleAccount = { mode: 'demo', account: 'sample-account' };
 const sampleSession = JSON.stringify(sampleAccount, null, 2);
 let demoRunCount = 0;
 
-const productRequirements = new Map([
-  ['chatgpt-plus', 'Use the code issued for ChatGPT Plus on an eligible personal ChatGPT account.'],
-  ['grok-plus', 'Use a Grok Plus code with your own eligible Grok account.'],
-  ['gemini-ai-pro', 'Use a Google AI Pro code with an eligible Google account for the product region.'],
-]);
+function accountGuidance(product) {
+  if (demoMode) return 'Use the built-in sample account. No real account is needed.';
+  const guidance = product?.accountRequirements;
+  return typeof guidance === 'string' && guidance.trim()
+    ? guidance.trim() : 'Check the account requirements on your order.';
+}
 
 let view = '';
 let warningAccepted = false;
@@ -264,8 +265,7 @@ function updateRequirements(product) {
     : 'Enter the code for the product you selected.';
   find('#requirements-copy').textContent = visible
     ? `Have a redemption code for ${verificationOnly ? product.category : product.name} ready.` : '';
-  find('#requirements-note').textContent = verificationOnly ? 'Use the activation code registered for you.'
-    : productRequirements.get(product?.id) ?? 'Check account eligibility for your package.';
+  find('#requirements-note').textContent = visible ? accountGuidance(product) : '';
 }
 
 function resetFlow(keepCode = false) {
@@ -405,6 +405,8 @@ function renderResponse(data, action) {
     find('#confirmed-duration').hidden = !data.package.durationMonths;
     find('#package-duration').textContent = data.package.durationMonths ? formatDuration(data.package.durationMonths) : '';
     showCodeEntry(false);
+    const review = find('#account-review');
+    if (review) review.textContent = accountGuidance(products.find(item => item.id === selectedProduct));
     confirmation.hidden = false;
     clearResult();
     setStep(3);
