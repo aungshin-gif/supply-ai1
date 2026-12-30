@@ -7,6 +7,9 @@ const brands = new Map([
 const stockLabels = new Map([
   ['in-stock', 'In stock'], ['low-stock', 'Low stock'], ['sold-out', 'Sold out'], ['unavailable', 'Stock unavailable'],
 ]);
+const currencySwitch = document.querySelector('.pricing-currency-switch');
+const currencyTrigger = currencySwitch.querySelector('summary');
+const currencyLabel = currencyTrigger.querySelector('.pricing-currency-current');
 const currencyButtons = [...document.querySelectorAll('.pricing-currencies button')];
 const mmkPerUsd = 5700;
 const referenceUrl = 'https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,THB,EUR';
@@ -133,10 +136,22 @@ async function loadPricing() {
 for (const currencyButton of currencyButtons) {
   currencyButton.addEventListener('click', () => {
     selectedCurrency = currencyButton.dataset.currency;
+    currencyLabel.textContent = selectedCurrency;
     for (const button of currencyButtons) button.setAttribute('aria-pressed', String(button === currencyButton));
+    currencySwitch.open = false;
+    currencyTrigger.focus();
     render();
   });
 }
+currencySwitch.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !currencySwitch.open) return;
+  event.preventDefault();
+  currencySwitch.open = false;
+  currencyTrigger.focus();
+});
+document.addEventListener('click', (event) => {
+  if (!currencySwitch.contains(event.target)) currencySwitch.open = false;
+});
 for (const filter of filters) {
   filter.addEventListener('click', () => {
     selectedBrand = filter.dataset.brand;

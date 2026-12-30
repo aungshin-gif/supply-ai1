@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Stocks &amp; Pricing | Gamepay VOL2</title>
   <link rel="stylesheet" href="./styles.css?v=20261230-15">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-15">
-  <script defer src="./pricing.js?v=20261230-15"></script>
+  <link rel="stylesheet" href="./pricing.css?v=20261230-17">
+  <script defer src="./pricing.js?v=20261230-17"></script>
 </head>
 <body class="pricing-page">
   <header class="site-header">
@@ -33,13 +33,20 @@
         <h2 id="currency-title">Currency</h2>
         <p class="pricing-rate" id="exchange-note"></p>
       </div>
-      <div class="pricing-currencies" role="group" aria-labelledby="currency-title">
-        <button type="button" data-currency="USD" aria-label="USD, US dollar" aria-pressed="true">USD</button>
-        <button type="button" data-currency="MMK" aria-label="MMK, Myanmar kyat" aria-pressed="false">MMK</button>
-        <button type="button" data-currency="THB" aria-label="THB, Thai baht" aria-pressed="false">THB</button>
-        <button type="button" data-currency="EUR" aria-label="EUR, Euro" aria-pressed="false">EUR</button>
-        <button type="button" data-currency="CNY" aria-label="CNY, Chinese yuan" aria-pressed="false">CNY</button>
-      </div>
+      <details class="pricing-currency-switch">
+        <summary>
+          <span class="sr-only">Switch currency, current</span>
+          <span class="pricing-currency-current">USD</span>
+          <span aria-hidden="true">⇄</span>
+        </summary>
+        <div class="pricing-currencies" role="group" aria-label="Choose currency">
+          <button type="button" data-currency="USD" aria-pressed="true"><strong>USD</strong><span>US dollar</span></button>
+          <button type="button" data-currency="MMK" aria-pressed="false"><strong>MMK</strong><span>Myanmar kyat</span></button>
+          <button type="button" data-currency="THB" aria-pressed="false"><strong>THB</strong><span>Thai baht</span></button>
+          <button type="button" data-currency="EUR" aria-pressed="false"><strong>EUR</strong><span>Euro</span></button>
+          <button type="button" data-currency="CNY" aria-pressed="false"><strong>CNY</strong><span>Chinese yuan</span></button>
+        </div>
+      </details>
     </section>
     <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
       <div class="pricing-filters" role="group" aria-label="Product categories">
