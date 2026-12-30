@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
   <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-26">
+  <link rel="stylesheet" href="./styles.css?v=20261230-27">
   <script defer src="./interaction.js?v=20261230-24"></script>
   <script defer src="./app.js?v=20261230-25"></script>
 </head>
@@ -27,11 +27,8 @@
     <div id="landing">
       <section class="hero" aria-labelledby="home-title">
         <div class="hero-copy">
-          <h1 class="hero-title" id="home-title" tabindex="-1">
-            <span>Redeem your</span>
-            <span class="hero-title-emphasis">subscription</span>
-          </h1>
-          <p class="intro-copy">Check your code, confirm your package, and track your activation.</p>
+          <h1 class="hero-title" id="home-title" tabindex="-1">Redemption site</h1>
+          <p class="intro-copy">Check your activation code and track your redemption status.</p>
           <div class="hero-actions">
             <a class="primary" href="#redeem">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
             <a class="secondary" href="./pricing.html">Stocks &amp; pricing <span class="keycap" aria-hidden="true">↗</span></a>
@@ -50,13 +47,16 @@
       </section>
 
       <div class="site-info">
-        <section id="about" aria-labelledby="about-title">
-          <h2 id="about-title">How it works</h2>
-          <ol class="overview">
-            <li><strong>Choose a product</strong><p>Select the product that matches your code.</p></li>
-            <li><strong>Check your code</strong><p>Review the package and duration before confirming.</p></li>
-            <li><strong>Track the result</strong><p>Use your code under Track status to see the result.</p></li>
-          </ol>
+        <section id="about" class="overview-stage" aria-labelledby="about-title">
+          <div class="overview-panel brutal-panel">
+            <h2 id="about-title">How it works</h2>
+            <ol class="overview" role="list">
+              <li><div><strong>Choose a product</strong><p>Select the product that matches your code.</p></div></li>
+              <li><div><strong>Check your code</strong><p>Verify your code and see which plan it belongs to.</p></div></li>
+              <li><div><strong>Track the result</strong><p>Enter the same code under Track status for the latest update.</p></div></li>
+            </ol>
+            <a class="primary overview-start" href="#redeem">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+          </div>
         </section>
         <div class="info-columns">
           <section id="faq" aria-labelledby="faq-title">

@@ -62,6 +62,11 @@ body {
     linear-gradient(118deg, var(--white) 15%, var(--canvas-cream) 100%) top left / 100% 31rem no-repeat,
     linear-gradient(var(--white), var(--canvas-mint));
 }
+body:has(#landing:not([hidden])) {
+  background: radial-gradient(ellipse at 90% 0, #f1e2d6 0, transparent 58%),
+    linear-gradient(160deg, #fcfaf5 0%, #f7f2e9 62%, #f2ebdf 100%);
+}
+body:has(#landing:not([hidden])) .site-header { background: #fcfaf5; }
 a { color: var(--accent-dark); }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -115,36 +120,22 @@ nav a:is(:hover, [aria-current]) { color: var(--accent-dark); }
   color: var(--print-ink);
 }
 .hero-title {
-  padding: clamp(1.3rem, 3.7vw, 3.25rem);
-  border: 1px solid #eadffb;
-  border-radius: clamp(1.65rem, 4vw, 3.25rem);
-  background: radial-gradient(ellipse at 18% 6%, #fffcff 0%, transparent 71%),
-    linear-gradient(145deg, #f4eaff, #e3d7ff 72%, #d8c7fb);
-  box-shadow: inset 5px 6px 13px #ffffffcb, inset -7px -9px 14px #784bb633,
-    0 7px 11px #59408326, 0 17px 27px -12px #3b225b55;
-  color: #2b2245;
-  font-size: clamp(2.2rem, 5.6vw, 5.1rem);
+  color: #241e19;
+  font-size: clamp(2.85rem, 6.1vw, 5.2rem);
   font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -.056em;
-  text-wrap: wrap;
-  text-shadow: 0 1px 0 #ffffffa0;
 }
-.hero-title span { display: block; }
-.hero-title span:first-child { font-size: .74em; letter-spacing: -.043em; }
-.hero-title-emphasis { margin-top: .09em; color: #4b2983; }
 .intro-copy { max-width: 31rem; margin-top: 1.05rem; color: var(--muted); font-size: clamp(1rem, 2vw, 1.13rem); line-height: 1.6; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.65rem; }
 .hero-actions a { min-height: 3rem; }
-#landing .hero-actions a, .pricing-page .pricing-start {
+#landing .hero-actions a, #landing .overview-start, .pricing-page .pricing-start {
   border: 2px solid var(--print-ink); border-radius: var(--print-radius);
   box-shadow: 4px 4px 0 var(--print-ink); font-weight: 750;
 }
-#landing .hero-actions .primary, .pricing-page .pricing-start { background: var(--print-action); color: var(--white); }
-#landing .hero-actions .primary:hover, .pricing-page .pricing-start:hover { background: var(--print-action-hover); }
+#landing .hero-actions .primary, #landing .overview-start, .pricing-page .pricing-start { background: var(--print-action); color: var(--white); }
+#landing .hero-actions .primary:hover, #landing .overview-start:hover, .pricing-page .pricing-start:hover { background: var(--print-action-hover); }
 #landing .hero-actions .secondary { background: var(--print-surface); color: var(--print-ink); }
 #landing .hero-actions .secondary:hover { background: var(--print-canvas); }
-#landing .hero-actions a:active, .pricing-page .pricing-start:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--print-ink); }
+#landing .hero-actions a:active, #landing .overview-start:active, .pricing-page .pricing-start:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--print-ink); }
 .paper-panel { position: relative; }
 .paper-panel::after {
   content: ""; position: absolute; top: 0; right: 0; width: var(--paper-fold); height: var(--paper-fold);
@@ -172,10 +163,28 @@ nav a:is(:hover, [aria-current]) { color: var(--accent-dark); }
 
 .site-info { display: grid; gap: clamp(2.3rem, 5vw, 4rem); padding-block: clamp(2.5rem, 5.5vw, 4.4rem); }
 .site-info section { scroll-margin-top: 1.25rem; }
-.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 2.9rem); margin: 1.35rem 0 0; padding: 0; list-style: none; counter-reset: overview; }
-.overview li { padding-top: .95rem; border-top: 1px solid var(--line); }
-.overview li::before { counter-increment: overview; content: "0" counter(overview); display: block; margin-bottom: .5rem; color: var(--accent-dark); font-size: .88rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.overview p, .info-columns p { margin-top: .38rem; color: var(--muted); line-height: 1.55; }
+.overview-stage {
+  padding: clamp(1.15rem, 5vw, 3.25rem);
+  border-radius: .85rem;
+  background: var(--print-canvas);
+}
+.overview-panel { max-width: 44rem; margin-inline: auto; padding: clamp(1rem, 3.8vw, 2.45rem); }
+.overview-panel h2 { font-size: clamp(1.65rem, 3.3vw, 2.6rem); font-weight: 800; }
+.overview { margin: 1.12rem 0 1.35rem; padding: 0; list-style: none; counter-reset: overview; }
+.overview li {
+  display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); align-items: start; gap: .8rem;
+  padding-block: .78rem; border-block-start: 1px solid var(--print-ink);
+}
+.overview li::before {
+  display: grid; place-items: center; min-height: 1.8rem;
+  counter-increment: overview; content: counter(overview) / "";
+  border: 1px solid var(--print-ink); border-radius: var(--print-radius);
+  background: var(--print-canvas); font-weight: 800;
+}
+.overview strong { display: block; line-height: 1.35; }
+.overview p { margin-top: .24rem; line-height: 1.45; }
+.overview-start { display: flex; }
+.info-columns p { margin-top: .38rem; color: var(--muted); line-height: 1.55; }
 .info-columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(1.35rem, 5vw, 4rem); }
 .info-columns h2 { margin-bottom: .85rem; font-size: 1.35rem; }
 .info-columns details { border-top: 1px solid var(--line); }
@@ -287,20 +296,16 @@ input[aria-invalid="true"] { border-color: var(--error); }
 @media (max-width: 700px) {
   .hero, .info-columns { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-block: 2.2rem 1.6rem; gap: 1.45rem; }
-  .hero-title { font-size: clamp(2.2rem, 10.2vw, 4.3rem); }
+  .hero-title { font-size: clamp(2.75rem, 9vw, 4.25rem); }
   .hero-products .brutal-panel { padding: .85rem 1rem; }
   .hero-products h2 { padding-bottom: .48rem; }
   .hero-products li { min-height: 2.55rem; }
-  .overview { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 }
 @media (max-width: 360px) {
   .brand { gap: .43rem; font-size: 1rem; }
   .site-header nav a { padding-inline: .6rem; }
   .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .steps { gap: .45rem .65rem; }
-}
-@media (forced-colors: active) {
-  .hero-title { border-color: CanvasText; text-shadow: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.site-header, .hero-copy, .hero-products, .site-info, .workspace .intro, .workspace .panel) {
