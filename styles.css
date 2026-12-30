@@ -220,14 +220,6 @@ nav a:is(:hover, [aria-current]) { color: var(--accent-dark); }
 .guide-steps li { padding: .6rem 0 .6rem .2rem; border-block-start: 1px solid var(--print-rule); }
 .guide-steps li::marker { color: var(--accent-dark); font-weight: 800; }
 .guide-sheet .actions { margin-top: 1rem; }
-.guide-link-box {
-  margin-top: .65rem; padding: .6rem .7rem .75rem; border: 1px solid var(--print-rule);
-  background: var(--white); border-radius: var(--print-radius);
-}
-.guide-link-box code { font: .88rem var(--mono); overflow-wrap: anywhere; }
-.guide-link-box .actions { margin-top: .55rem; }
-.guide-link-box .actions .secondary { padding-inline: .65rem; font-size: .88rem; }
-.guide-link-box .guide-link-status:not(:empty) { margin-top: .55rem; font-size: .84rem; }
 .guide-upcoming { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
 .panel {
   margin-top: 1.35rem; padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line);

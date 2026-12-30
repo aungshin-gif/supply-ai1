@@ -31,23 +31,6 @@ document.addEventListener('click', (event) => {
   window.navigation.back();
 });
 
-const copyChatGPTLink = document.querySelector('#copy-chatgpt-link');
-copyChatGPTLink?.addEventListener('click', async () => {
-  const officialLink = document.querySelector('#official-chatgpt-link');
-  const message = document.querySelector('#chatgpt-copy-status');
-  try {
-    await navigator.clipboard.writeText(officialLink.href);
-    message.textContent = 'ChatGPT link copied.';
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(document.querySelector('#chatgpt-link-text'));
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    message.textContent = 'Link selected. Use Copy on your device.';
-  }
-});
-
 window.addEventListener('pageshow', (event) => {
   if (event.persisted && motion.matches) document.querySelector('main')?.animate([{ opacity: .55 }, { opacity: 1 }], 220);
 });
