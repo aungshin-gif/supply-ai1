@@ -10,6 +10,22 @@
 .pricing-heading p { font-size: .86rem; }
 .pricing-heading p:empty { display: none; }
 .pricing-start { font-size: .87rem; }
+.pricing-heading-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.pricing-human {
+  margin: -.4rem 0 1.2rem; padding: .85rem 1rem;
+  border: 2px solid var(--print-ink); border-radius: var(--print-radius);
+  background: var(--print-surface); color: var(--print-ink); box-shadow: 3px 3px 0 var(--print-ink);
+  font-size: .9rem; line-height: 1.55;
+}
+.telegram-buy {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 3rem; padding: .45rem .8rem;
+  border: 2px solid var(--print-ink); border-radius: var(--print-radius);
+  background: #e7f6fd; color: var(--print-ink); box-shadow: 3px 3px 0 var(--print-ink);
+  font-size: .87rem; font-weight: 750; text-decoration: none;
+}
+.telegram-buy small { display: block; color: var(--muted); font-size: .74rem; font-weight: 680; }
+.telegram-logo { display: block; width: 1.75rem; height: 1.75rem; }
+.telegram-buy:hover { background: #d4eefb; }
 
 .pricing-toolbar {
   position: relative; z-index: 2; border: 2px solid var(--print-ink); border-radius: var(--print-radius);
@@ -56,7 +72,12 @@
 }
 .pricing-group h2::before { content: ""; width: .55rem; height: 1.15rem; background: var(--print-action); transform: skewX(-14deg); }
 .pricing-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.05rem; padding-inline-end: 5px; }
-.pricing-row { display: grid; grid-template-rows: auto auto 1fr; gap: .8rem; min-width: 0; padding: clamp(.8rem, 2vw, 1.15rem); }
+.pricing-row {
+  display: grid; grid-template-rows: auto auto 1fr; gap: .8rem; min-width: 0; padding: clamp(.8rem, 2vw, 1.15rem);
+  color: inherit; text-decoration: none;
+}
+.pricing-row:hover { background: var(--print-canvas); }
+.pricing-row:focus-visible { outline: 3px solid var(--print-action); outline-offset: 3px; }
 .pricing-row[data-brand="codex"] { background: #f4f0ff; }
 .pricing-row[data-brand="grok"] { background: var(--canvas-mint); }
 .pricing-row[data-brand="gemini"] { background: var(--canvas-blue); }
@@ -90,6 +111,13 @@
   }
   .pricing-toolbar { animation-delay: 110ms; }
   .pricing-meta, .pricing-catalog { animation-delay: 165ms; }
+  .telegram-logo { animation: telegram-bob 1.8s ease-in-out infinite; }
+  .pricing-row { transition: transform .18s ease, box-shadow .18s ease; }
+  .pricing-row:hover { transform: translate(-2px, -2px); }
+}
+@keyframes telegram-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-8deg); }
 }
 
 @media (max-width: 640px) {

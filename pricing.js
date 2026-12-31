@@ -11,7 +11,7 @@ const currencySwitch = document.querySelector('.pricing-currency-switch');
 const currencyTrigger = currencySwitch.querySelector('summary');
 const currencyLabel = currencyTrigger.querySelector('.pricing-currency-current');
 const currencyButtons = [...document.querySelectorAll('.pricing-currencies button')];
-const mmkPerUsd = 5700;
+const mmkPerUsd = 5500;
 const referenceUrl = 'https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,THB,EUR';
 const number = new Intl.NumberFormat('en');
 const money = new Map(currencyButtons.map(({ dataset: { currency } }) => [currency, new Intl.NumberFormat('en', {
@@ -64,12 +64,13 @@ function renderRow(product, sku, logo) {
   const variant = row.querySelector('.pricing-variant');
   variant.hidden = !sku.label;
   variant.textContent = sku.label ?? '';
-  row.querySelector('.pricing-product-detail').textContent = `${product.detail} / SKU ${sku.sku}`;
+  row.querySelector('.pricing-product-detail').textContent = product.detail;
   const stock = row.querySelector('.pricing-stock');
   stock.dataset.stock = sku.stock;
-  stock.textContent = isAvailable(sku) && Number.isSafeInteger(sku.quantity)
-    ? `${number.format(sku.quantity)} left` : stockLabels.get(sku.stock);
+  stock.textContent = stockLabels.get(sku.stock) ?? 'Stock unavailable';
   renderPrice(row.querySelector('.pricing-price'), data.retailCnyBySku[sku.sku]);
+  row.href = `./purchase.html?plan=${encodeURIComponent(sku.sku)}&currency=${encodeURIComponent(selectedCurrency)}`;
+  row.setAttribute('aria-label', `Buy ${product.name}${sku.label ? ` ${sku.label}` : ''}`);
   return row;
 }
 
@@ -92,7 +93,7 @@ function render() {
     sections.push(group);
   }
   catalog.replaceChildren(...sections);
-  feedback.textContent = total ? `${total} ${total === 1 ? 'SKU' : 'SKUs'} shown` : 'No SKUs match these filters.';
+  feedback.textContent = total ? `${total} ${total === 1 ? 'plan' : 'plans'} shown` : 'No plans match these filters.';
 }
 
 async function refreshExchange() {

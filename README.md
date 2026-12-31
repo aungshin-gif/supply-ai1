@@ -10,7 +10,7 @@ When the relay catalog includes `redemptionEnabled: true`, the confirm step expl
 
 ## Stocks and pricing
 
-`pricing.html` shows the dated supplier stock snapshot in `pricing-catalog.json`. Publish your CNY retail prices by adding a numeric amount for each SKU under `retailCnyBySku`. The page converts those amounts using the CNY reference rates from Frankfurter and a fixed rate of 5,700 MMK per USD. SKUs without a retail price display a pending state.
+`pricing.html` shows the dated stock snapshot in `pricing-catalog.json`. Publish CNY retail prices by adding a numeric amount for each plan under `retailCnyBySku`. The page converts those amounts using the CNY reference rates from Frankfurter and a fixed rate of 5,500 MMK per USD. Plans without a retail price display a pending state. Choosing a plan opens `purchase.html`, where the customer picks KBZ Pay, UAB Pay, or AYA Pay and opens Telegram `@angsthtun` with the order text. The customer still presses Send. Payment and code delivery stay with human support.
 
 ## Product icons
 
@@ -19,3 +19,5 @@ The local icons used to identify each product come from its official site.
 - [ChatGPT brand kit](https://openai.com/brand/)
 - [Grok](https://grok.com/images/favicon.svg)
 - [Gemini](https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png)
+- [Telegram](https://telegram.org/img/t_logo.svg)
+- KBZ Pay, AYA Pay, and uabpay app icons from their Google Play listings
