@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Choose a payment method and send a GamePay VOL2 order to Telegram support.">
+  <title>Purchase | GamePay VOL2</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./logos/gamepay.svg">
+  <link rel="stylesheet" href="./styles.css?v=gp1">
+  <link rel="stylesheet" href="./pricing.css?v=20270101-1">
+  <link rel="stylesheet" href="./purchase.css?v=20270101-1">
+  <script defer src="./interaction.js?v=20270101-1"></script>
+  <script defer src="./purchase.js?v=20270101-3"></script>
+</head>
+<body class="pricing-page purchase-page">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="GamePay VOL2 home">
+        <span class="brand-mark" aria-hidden="true"><span class="gp-token"></span></span>
+        <span>GamePay <span class="brand-version">VOL2</span></span>
+      </a>
+      <nav aria-label="Redemption"><a href="./#status">Track status</a></nav>
+    </div>
+  </header>
+  <main class="shell pricing-shell">
+    <a class="back-link" href="./pricing.html" data-back><span class="keycap" aria-hidden="true">←</span> Back</a>
+    <section class="purchase-card brutal-panel" aria-labelledby="purchase-title">
+      <p class="purchase-kicker">Purchase</p>
+      <div class="purchase-product">
+        <span class="pricing-logo"><img id="purchase-logo" src="./logos/chatgpt.svg" alt="" decoding="async"></span>
+        <div>
+          <h1 id="purchase-title">Loading plan…</h1>
+          <p class="plan-badge" id="purchase-badge" hidden></p>
+        </div>
+      </div>
+      <p class="pricing-price" id="purchase-price"></p>
+      <p class="purchase-plan" id="purchase-plan"></p>
+      <p class="purchase-stock pricing-stock" id="purchase-stock" hidden></p>
+      <p class="pricing-human">Buying is not automatic. Activation codes are not easy for every customer to use, and a wrong step can cause an error. A person checks the plan, payment, and account requirements with you on Telegram before sending a code.</p>
+      <fieldset class="pay-choices" id="pay-choices" hidden disabled>
+        <legend>Choose payment</legend>
+        <label class="pay-choice">
+          <input type="radio" name="payment" value="KBZ Pay">
+          <img class="pay-logo" src="./logos/kbzpay.png" alt="">
+          <span>KBZ Pay</span>
+        </label>
+        <label class="pay-choice">
+          <input type="radio" name="payment" value="UAB Pay">
+          <img class="pay-logo" src="./logos/uabpay.png" alt="">
+          <span>UAB Pay</span>
+        </label>
+        <label class="pay-choice">
+          <input type="radio" name="payment" value="AYA Pay">
+          <img class="pay-logo" src="./logos/ayapay.png" alt="">
+          <span>AYA Pay</span>
+        </label>
+      </fieldset>
+      <button class="order-button" id="order-button" type="button" hidden disabled>Order on Telegram</button>
+      <p class="order-note" id="order-note" hidden>Choose a payment method first. Telegram will open with your order. Press Send so it reaches @angsthtun.</p>
+      <a class="telegram-buy" href="https://t.me/angsthtun" target="_blank" rel="noopener noreferrer">
+        <img class="telegram-logo" src="./logos/telegram.svg" alt="" width="28" height="28">
+        <span>Buy on Telegram <small>@angsthtun</small></span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

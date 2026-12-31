@@ -10,7 +10,7 @@ document.addEventListener('click', (event) => {
   if (!motion.matches) return;
   const control = event.target.closest('a[href], button:not(:disabled), summary, label.pricing-stock-toggle');
   if (!control) return;
-  const icon = control.querySelector('.brand-mark, .keycap, .product-logo, .hero-logo, .guide-logo');
+  const icon = control.querySelector('.brand-mark, .keycap, .product-logo, .hero-logo, .guide-logo, .pricing-logo, .telegram-logo, .pay-logo');
   press(control, [
     { scale: .97, filter: 'brightness(1.08)' },
     { scale: 1.018, offset: .38 },

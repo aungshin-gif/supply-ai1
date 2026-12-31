@@ -1,0 +1,49 @@
+.purchase-card { display: grid; gap: 1rem; max-width: 40rem; padding: clamp(1rem, 3vw, 1.6rem); }
+.purchase-kicker { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 760; letter-spacing: .08em; text-transform: uppercase; }
+.purchase-product { display: flex; align-items: center; gap: .8rem; }
+.purchase-product h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; }
+.purchase-product .pricing-logo { width: 3.1rem; height: 3.1rem; }
+.purchase-product .pricing-logo img { width: 1.9rem; height: 1.9rem; }
+.purchase-page[data-brand="chatgpt"] .pricing-logo { display: flex; }
+.purchase-page[data-brand="chatgpt"] .pricing-logo img { width: auto; height: 100%; }
+.purchase-page[data-brand="codex"] .pricing-logo { width: 5.2rem; }
+.purchase-page[data-brand="codex"] .pricing-logo img { width: 4.8rem; }
+.plan-badge {
+  display: inline-flex; margin: .4rem 0 0; padding: .18rem .5rem;
+  border: 1px solid var(--print-ink); border-radius: 999px;
+  background: var(--print-canvas); color: var(--print-ink); font-size: .78rem; font-weight: 760;
+}
+.purchase-plan { margin: 0; color: var(--muted); line-height: 1.45; }
+.purchase-stock { justify-self: start; }
+.pay-choices { display: grid; gap: .65rem; margin: 0; padding: 0; border: 0; }
+.pay-choices legend { margin-bottom: .35rem; font-weight: 760; }
+.pay-choice {
+  display: flex; align-items: center; gap: .75rem; min-height: 3.4rem; padding: .55rem .75rem;
+  border: 2px solid var(--print-ink); border-radius: var(--print-radius);
+  background: var(--white); box-shadow: 3px 3px 0 var(--print-ink); cursor: pointer;
+}
+.pay-choice:has(input:checked) { background: var(--print-canvas); }
+.pay-choice input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--print-action); }
+.pay-logo { width: 2.2rem; height: 2.2rem; object-fit: contain; border-radius: .45rem; background: var(--white); }
+.order-button {
+  min-height: 3.2rem; padding: .7rem 1rem;
+  border: 2px solid var(--print-ink); border-radius: var(--print-radius);
+  background: var(--print-action); color: var(--white); box-shadow: 4px 4px 0 var(--print-ink);
+  font-size: 1rem; font-weight: 780; cursor: pointer;
+}
+.order-button:disabled { cursor: not-allowed; opacity: .55; box-shadow: 2px 2px 0 var(--print-ink); }
+.order-button:not(:disabled):hover { background: var(--print-action-hover); }
+.order-note { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.purchase-card .pricing-human { margin: 0; box-shadow: none; }
+.purchase-card .telegram-buy { justify-self: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .purchase-card { animation: page-arrival .42s cubic-bezier(.2,.72,.25,1) backwards; }
+  .order-button:not(:disabled) { animation: order-pulse 1.6s ease-in-out infinite; }
+  .pay-choice { transition: transform .16s ease; }
+  .pay-choice:hover { transform: translate(-1px, -1px); }
+}
+@keyframes order-pulse {
+  0%, 100% { transform: translateY(0); box-shadow: 4px 4px 0 var(--print-ink); }
+  50% { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--print-ink); }
+}

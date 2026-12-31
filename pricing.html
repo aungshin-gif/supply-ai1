@@ -8,9 +8,9 @@
   <title>Stocks &amp; Pricing | GamePay VOL2</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./logos/gamepay.svg">
   <link rel="stylesheet" href="./styles.css?v=gp1">
-  <link rel="stylesheet" href="./pricing.css?v=20261230-29">
-  <script defer src="./interaction.js?v=20261230-32"></script>
-  <script defer src="./pricing.js?v=20261230-21"></script>
+  <link rel="stylesheet" href="./pricing.css?v=20270101-1">
+  <script defer src="./interaction.js?v=20270101-1"></script>
+  <script defer src="./pricing.js?v=20270101-1"></script>
 </head>
 <body class="pricing-page">
   <header class="site-header">
@@ -29,8 +29,15 @@
         <h1 id="pricing-title">Stocks &amp; pricing</h1>
         <p id="stock-date"></p>
       </div>
-      <a class="primary pricing-start" href="./#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+      <div class="pricing-heading-actions">
+        <a class="primary pricing-start" href="./#warning">Start redemption <span class="keycap" aria-hidden="true">→</span></a>
+        <a class="telegram-buy" href="https://t.me/angsthtun" target="_blank" rel="noopener noreferrer">
+          <img class="telegram-logo" src="./logos/telegram.svg" alt="" width="28" height="28">
+          <span>Buy on Telegram <small>@angsthtun</small></span>
+        </a>
+      </div>
     </section>
+    <p class="pricing-human">Buying is handled by a person on Telegram. Activation codes are not easy for every customer to use, and a wrong step can cause an error. Support checks the plan, payment, and account requirements with you before sending a code.</p>
     <section class="pricing-toolbar" aria-label="Catalog filters" hidden>
       <div class="pricing-tools">
         <div class="pricing-filters" role="group" aria-label="Product categories">
@@ -71,7 +78,7 @@
       </section>
     </template>
     <template id="pricing-row">
-      <article class="pricing-row brutal-panel">
+      <a class="pricing-row brutal-panel" href="./purchase.html">
         <header class="pricing-product">
           <span class="pricing-logo"><img src="./logos/chatgpt.svg" alt="" decoding="async"></span>
           <div><h3></h3><p class="pricing-variant"></p></div>
@@ -81,7 +88,7 @@
           <p class="pricing-product-detail"></p>
           <span class="pricing-stock"></span>
         </div>
-      </article>
+      </a>
     </template>
   </main>
 </body>
