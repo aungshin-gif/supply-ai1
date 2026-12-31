@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="api-origin" content="https://vol2-relay.gamepayactivate.com" data-site-origin="https://redeembyshin.my.id">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Redeem a Gamepay VOL2 subscription code, track an activation, or check available plans and prices.">
-  <title>Gamepay VOL2 Redemption Site</title>
-  <link rel="stylesheet" href="./styles.css?v=20261231-3">
+  <meta name="description" content="Redeem a GamePay VOL2 subscription code, track an activation, or check available plans and prices.">
+  <title>GamePay VOL2 Redemption Site</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./logos/gamepay.svg">
+  <link rel="stylesheet" href="./styles.css?v=gp1">
   <script defer src="./interaction.js?v=20261230-32"></script>
   <script defer src="./app.js?v=20261231-3"></script>
 </head>
@@ -15,8 +16,8 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" id="home-link" href="#home" aria-current="page">
-        <span class="brand-mark" aria-hidden="true">G</span>
-        <span>Gamepay <span class="brand-version">VOL2</span></span>
+        <span class="brand-mark" aria-hidden="true"><span class="gp-token"></span></span>
+        <span>GamePay <span class="brand-version">VOL2</span></span>
       </a>
       <nav aria-label="Redemption">
         <a id="status-link" href="#status">Track status</a>
@@ -59,8 +60,8 @@
         <section class="info-card" id="faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Frequently asked <span>questions</span></h2>
           <div class="faq-stack">
-            <details name="faq"><summary>Do I need to sign in to Gamepay?</summary>
-              <p>No. You can check a code and track its status without a Gamepay account.</p>
+            <details name="faq"><summary>Do I need to sign in to GamePay?</summary>
+              <p>No. You can check a code and track its status without a GamePay account.</p>
             </details>
             <details name="faq"><summary>What should I check before buying?</summary>
               <p>Check your current subscription, account region and the plan on the listing. Some ChatGPT offers require a personal Free account. A half-price offer also requires the matching discount on your account.</p>
@@ -96,7 +97,7 @@
         <article data-policy="terms" hidden>
           <h1 tabindex="-1">Terms of Service</h1>
           <p>Last updated 30 December 2026</p>
-          <h2>1. Using Gamepay VOL2</h2>
+          <h2>1. Using GamePay VOL2</h2>
           <p>Use this site to verify an activation code and check the supplier’s latest status. You can use both features without registering.</p>
           <h2>2. One key, one product</h2>
           <p>Choose the product you purchased. A ChatGPT key cannot be used for Grok or Gemini. Check the plan and region on your receipt before you continue.</p>
@@ -115,11 +116,11 @@
           <h1 tabindex="-1">Privacy Policy</h1>
           <p>Last updated 30 December 2026</p>
           <h2>Code checks</h2>
-          <p>When you check a code, Gamepay sends the code and selected product to its verification service. The service checks registered codes with the supplier and retrieves the plan or redemption status.</p>
+          <p>When you check a code, GamePay sends the code and selected product to its verification service. The service checks registered codes with the supplier and retrieves the plan or redemption status.</p>
           <h2>Account details for redemption</h2>
-          <p>When online redemption is available and you give permission, Gamepay sends the account details you enter to the activation supplier so it can apply the plan to your account. Gamepay does not save those details. The supplier handles them on its own systems.</p>
+          <p>When online redemption is available and you give permission, GamePay sends the account details you enter to the activation supplier so it can apply the plan to your account. GamePay does not save those details. The supplier handles them on its own systems.</p>
           <h2>Order records</h2>
-          <p>Gamepay keeps a digital fingerprint and the last characters of registered codes, along with the product, status and time of the latest check. For redemptions started here, Gamepay also keeps the order reference and the time you gave permission. These records help support identify your order.</p>
+          <p>GamePay keeps a digital fingerprint and the last characters of registered codes, along with the product, status and time of the latest check. For redemptions started here, GamePay also keeps the order reference and the time you gave permission. These records help support identify your order.</p>
           <h2>Contacting support</h2>
           <p>Share your order reference and a description of the problem. Hide full codes, payment details and account information in screenshots. Telegram handles messages under its own privacy policy.</p>
         </article>
@@ -296,8 +297,8 @@
   </main>
   <footer class="shell site-footer">
     <div class="footer-brand">
-      <span class="brand-mark" aria-hidden="true">G</span>
-      <div><strong>Gamepay VOL2</strong><p>Check your code and track activation.</p></div>
+      <span class="brand-mark" aria-hidden="true"><span class="gp-token"></span></span>
+      <div><strong>GamePay VOL2</strong><p>Check your code and track activation.</p></div>
     </div>
     <nav aria-label="Site information">
       <a href="#faq">FAQ</a>
@@ -306,7 +307,7 @@
       <a href="#refund">Refund Policy</a>
       <a href="#help">Need help?</a>
     </nav>
-    <div class="footer-base">© 2026 Gamepay VOL2 <a href="#home">Back to top ↑</a></div>
+    <div class="footer-base">© 2026 GamePay VOL2 <a href="#home">Back to top ↑</a></div>
   </footer>
 </body>
 </html>
